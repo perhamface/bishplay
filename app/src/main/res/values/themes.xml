@@ -11,7 +11,7 @@
         <item name="android:windowFullscreen">true</item>
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
-        <item name="launchAnimation">@raw/splash</item>
+        <!-- bishPLAY: Nuvio's animated logo removed; static bishPLAY splash for now -->
         <item name="postSplashScreenTheme">@style/Theme.MyApplication</item>
     </style>
 

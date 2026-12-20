@@ -1,0 +1,84 @@
+name: Build bishPLAY
+
+# Builds the signed bishPLAY APKs and publishes them as a GitHub release.
+# The TV can then install or update from:
+#   https://github.com/perhamface/bishplay/releases/latest/download/bishplay-universal.apk
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bishplay-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Local properties
+        # bishPLAY has no access to Nuvio's private account server, so account
+        # features point at a placeholder address and stay offline.
+        run: |
+          {
+            echo "NUVIO_SUPABASE_URL=https://bishplay.invalid"
+            echo "NUVIO_SUPABASE_ANON_KEY=disabled"
+          } > local.properties
+          touch local.dev.properties
+
+      - name: Fetch Usenet sidecars
+        run: |
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+
+      - name: Build release APKs
+        env:
+          NUVIO_RELEASE_STORE_FILE: ${{ github.workspace }}/signing/bishplay-release.jks
+          NUVIO_RELEASE_KEY_ALIAS: bishplay
+          NUVIO_RELEASE_KEY_PASSWORD: bishplay-sideload
+          NUVIO_RELEASE_STORE_PASSWORD: bishplay-sideload
+        run: |
+          ./gradlew :app:assembleFullRelease \
+            -PbishVersionCode=$((10000 + ${{ github.run_number }})) \
+            -PbishVersionName=0.1.${{ github.run_number }} \
+            --stacktrace
+
+      - name: Name the APKs
+        run: |
+          mkdir -p out
+          for f in app/build/outputs/apk/full/release/*.apk; do
+            n="$(basename "$f")"
+            n="${n/app-full-/bishplay-}"
+            n="${n/-release/}"
+            cp "$f" "out/$n"
+          done
+          ls -la out
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v0.1.${{ github.run_number }}"
+          gh release create "$tag" out/*.apk \
+            --title "bishPLAY 0.1.${{ github.run_number }}" \
+            --notes "Built from ${GITHUB_SHA::7}." \
+            --target "$GITHUB_SHA"

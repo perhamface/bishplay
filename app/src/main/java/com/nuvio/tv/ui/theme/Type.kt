@@ -11,6 +11,15 @@ import androidx.tv.material3.Typography
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.AppFont
 
+val OutfitFamily = FontFamily(
+    Font(R.font.outfit_variable, FontWeight.Normal),
+    Font(R.font.outfit_variable, FontWeight.Medium),
+    Font(R.font.outfit_variable, FontWeight.SemiBold),
+    Font(R.font.outfit_variable, FontWeight.Bold),
+    Font(R.font.outfit_variable, FontWeight.ExtraBold),
+    Font(R.font.outfit_variable, FontWeight.Black)
+)
+
 val DMSansFamily = FontFamily(
     Font(R.font.dm_sans_variable, FontWeight.Normal),
     Font(R.font.dm_sans_variable, FontWeight.Medium),
@@ -33,6 +42,7 @@ val OpenSansFamily = FontFamily(
 )
 
 fun getFontFamily(appFont: AppFont): FontFamily = when (appFont) {
+    AppFont.OUTFIT -> OutfitFamily
     AppFont.INTER -> InterFamily
     AppFont.DM_SANS -> DMSansFamily
     AppFont.OPEN_SANS -> OpenSansFamily
@@ -175,3 +185,16 @@ fun buildNuvioTextStyles(typography: Typography): NuvioTextStyleTokens = NuvioTe
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 val NuvioTextStyles = buildNuvioTextStyles(NuvioTypography)
+
+/** bishPLAY: heavier, tighter Outfit weights to match the bishMEDIA look. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+fun Typography.bishHeavy(): Typography = copy(
+    displayLarge = displayLarge.copy(fontWeight = FontWeight.Black, letterSpacing = (-1.2).sp),
+    displayMedium = displayMedium.copy(fontWeight = FontWeight.Black, letterSpacing = (-0.8).sp),
+    headlineLarge = headlineLarge.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
+    headlineMedium = headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+    titleLarge = titleLarge.copy(fontWeight = FontWeight.Bold),
+    titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
+    labelLarge = labelLarge.copy(fontWeight = FontWeight.Bold),
+    labelMedium = labelMedium.copy(fontWeight = FontWeight.SemiBold)
+)

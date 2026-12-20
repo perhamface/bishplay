@@ -27,6 +27,29 @@ data class ThemeColorPalette(
 )
 
 object ThemeColors {
+    // bishPLAY: ink surfaces, yellow focus, Bishmas accents
+    val BishPlay = ThemeColorPalette(
+        secondary = BishPalette.yellow,
+        secondaryVariant = Color(0xFFD9B80B),
+        onSecondary = BishPalette.ink,
+        onSecondaryVariant = BishPalette.ink,
+        accentGradient = listOf(BishPalette.yellow),
+        focusRing = BishPalette.yellow,
+        focusRingGradient = listOf(BishPalette.yellow),
+        focusBackground = Color(0xFF3A3244),
+        background = BishPalette.ink,
+        backgroundElevated = Color(0xFF211A2B),
+        backgroundCard = Color(0xFF2E2638),
+        surface = Color(0xFF261F30),
+        surfaceVariant = Color(0xFF3A3244),
+        panel = Color(0xFF211A2B),
+        overlay = Color(0xD917121F),
+        field = Color(0xFF2E2638),
+        menu = Color(0xFF261F30),
+        modal = Color(0xFF211A2B),
+        playerOverlay = Color(0xCC17121F)
+    )
+
     val Crimson = ThemeColorPalette(
         secondary = NuvioPrimitives.red500,
         secondaryVariant = NuvioPrimitives.red600,
@@ -96,6 +119,7 @@ object ThemeColors {
         customColors: CustomThemeColors = CustomThemeColors.Default
     ): ThemeColorPalette {
         return when (theme) {
+            AppTheme.BISHPLAY -> BishPlay
             AppTheme.CUSTOM -> customColors.toColorPalette()
             AppTheme.GOLD -> SupporterThemeColors.Gold
             AppTheme.JADE -> SupporterThemeColors.Jade
