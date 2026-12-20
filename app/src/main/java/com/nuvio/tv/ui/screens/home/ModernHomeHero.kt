@@ -545,6 +545,10 @@ internal fun ModernHeroGradientLayer(
     isFullScreen: () -> Boolean,
     modifier: Modifier
 ) {
+    if (NuvioTheme.currentTheme == com.nuvio.tv.domain.model.AppTheme.BISHPLAY) {
+        BishHeroShardLayer(bgColor = bgColor, isFullScreen = isFullScreen, modifier = modifier)
+        return
+    }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier = modifier
