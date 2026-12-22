@@ -6,69 +6,30 @@ open stremio://10.0.2.2:7000/manifest.json
 sleep 6
 key DPAD_CENTER
 sleep 8
-key BACK
-sleep 4
-key DPAD_LEFT
-sleep 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-key DPAD_CENTER
-sleep 5
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-key BACK
-sleep 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-key DPAD_CENTER
-sleep 2
-shot confirm
-key DPAD_CENTER
-sleep 2
-sleep 2
-key DPAD_RIGHT
-sleep 2
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot advanced
-key BACK
-sleep 1
-key DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-shot about
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot about_down
-key BACK
-sleep 1
-key DPAD_UP DPAD_UP DPAD_UP DPAD_UP
-sleep 1
-key DPAD_RIGHT
-sleep 2
-shot playback_adv
-key DPAD_CENTER
-sleep 2
-shot playback_open
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot playback_down
-key BACK
-sleep 1
-shot where
 open nuvio://series/tt0903747
 sleep 14
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot details_scrolled
-key DPAD_UP DPAD_UP DPAD_UP
-sleep 1
-sleep 1
+key DPAD_CENTER
+sleep 10
+key DPAD_CENTER
+sleep 14
+shot plain
+key BACK
+sleep 3
+shot plain_back1
+key BACK
+sleep 3
+shot plain_back2
+key BACK
+sleep 3
+shot plain_back3
+key BACK
+sleep 3
+shot plain_back4
+key BACK
+sleep 3
+shot plain_back5
+open nuvio://series/tt0903747
+sleep 14
 key DPAD_CENTER
 sleep 10
 key DPAD_CENTER
@@ -78,36 +39,50 @@ sleep 1
 key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
 sleep 3
 shot audio
-key DPAD_RIGHT
-sleep 1
-shot audio_controls
-key BACK
-sleep 2
 key BACK
 sleep 3
+shot audio_back1
 key BACK
 sleep 3
+shot audio_back2
 key BACK
 sleep 3
-shot home
-key DPAD_LEFT
-sleep 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
+shot audio_back3
+key BACK
+sleep 3
+shot audio_back4
+key BACK
+sleep 3
+shot audio_back5
+key BACK
+sleep 3
+shot audio_back6
+open nuvio://series/tt0903747
+sleep 14
 key DPAD_CENTER
-sleep 2
-sleep 3
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-shot layout
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot layout_down
+sleep 10
 key DPAD_CENTER
-sleep 2
-shot layout_open
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 14
+key DPAD_CENTER
 sleep 1
-shot layout_open_down
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+sleep 4
+shot episodes
+key BACK
+sleep 3
+shot episodes_back1
+key BACK
+sleep 3
+shot episodes_back2
+key BACK
+sleep 3
+shot episodes_back3
+key BACK
+sleep 3
+shot episodes_back4
+key BACK
+sleep 3
+shot episodes_back5
+key BACK
+sleep 3
+shot episodes_back6
