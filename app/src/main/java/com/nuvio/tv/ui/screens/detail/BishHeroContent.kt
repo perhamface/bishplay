@@ -68,6 +68,8 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.request.transformations
+import com.nuvio.tv.ui.util.TrimTransparentTransformation
 import com.nuvio.tv.R
 import com.nuvio.tv.core.tracking.TrackingRatingState
 import com.nuvio.tv.domain.model.ContentType
@@ -96,8 +98,10 @@ private val HERO_TEXT_WIDTH = 424.dp
 /** Height of the hero at rest: short enough to show the episode strip when the title has one. */
 @Composable
 internal fun bishDetailHeroHeight(hasEpisodeBand: Boolean) =
-    LocalConfiguration.current.screenHeightDp.dp -
-        if (hasEpisodeBand) BishDetailGeometry.episodeBandHeight else 0.dp
+    (LocalConfiguration.current.screenHeightDp.dp -
+        if (hasEpisodeBand) BishDetailGeometry.episodeBandHeight else 0.dp)
+        // Phones are shorter than a TV: keep room for the text and let the episodes scroll in.
+        .coerceAtLeast(340.dp)
 
 @Composable
 internal fun BishHeroContent(
@@ -229,9 +233,9 @@ internal fun BishHeroContent(
                 } else {
                     BishCredits(meta = meta, modifier = Modifier.width(HERO_TEXT_WIDTH).padding(top = 6.dp))
                 }
-                Spacer(modifier = Modifier.height(if (hasEpisodeBand) 14.dp else 22.dp))
+                Spacer(modifier = Modifier.height(if (hasEpisodeBand) 19.dp else 24.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Extra buttons need the room, so the labelled pills shrink to icons.
@@ -324,7 +328,11 @@ private fun BishTitle(meta: Meta, modifier: Modifier) {
     var logoFailed by remember(meta.logo) { mutableStateOf(false) }
     val logoRequest = remember(context, meta.logo) {
         meta.logo?.takeIf { it.isNotBlank() }?.let {
-            ImageRequest.Builder(context).data(it).crossfade(true).build()
+            ImageRequest.Builder(context)
+                .data(it)
+                .transformations(TrimTransparentTransformation)
+                .crossfade(true)
+                .build()
         }
     }
     Box(modifier = modifier, contentAlignment = Alignment.BottomStart) {

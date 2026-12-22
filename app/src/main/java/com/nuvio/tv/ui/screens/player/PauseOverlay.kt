@@ -52,6 +52,8 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.request.transformations
+import com.nuvio.tv.ui.util.TrimTransparentTransformation
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.domain.model.MetaCastMember
 import android.text.format.DateFormat
@@ -185,10 +187,12 @@ private fun PauseMetadataView(
                 var logoFailed by remember(logo) { mutableStateOf(false) }
                 if (!logoFailed) {
                     val context = LocalContext.current
-                    val logoRequest = remember(context, logo) {
+                    val logoRequest = remember(context, logo, isBish) {
                         ImageRequest.Builder(context)
                             .data(logo)
-                            .memoryCacheKey(logo)
+                            .apply {
+                                if (isBish) transformations(TrimTransparentTransformation) else memoryCacheKey(logo)
+                            }
                             .crossfade(true)
                             .build()
                     }

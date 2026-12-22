@@ -37,7 +37,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick ffmpeg >/dev/null
           printf '1\n00:00:01,000 --> 00:09:50,000\nSample subtitle line for checking the layout\n' > s.srt
-          ffmpeg -hide_banner -loglevel error -f lavfi -i "gradients=s=1280x720:r=15:d=600:c0=0x1FB5AB:c1=0x8459A3:c2=0xDE4C87:c3=0x203040:speed=0.01" -f lavfi -i "sine=f=220:d=600" -i s.srt -map 0 -map 1 -map 1 -map 2 -c:v libx264 -preset ultrafast -crf 32 -pix_fmt yuv420p -c:a aac -b:a 64k -c:s srt -metadata:s:a:0 language=eng -metadata:s:a:1 language=fra -metadata:s:s:0 language=eng clip.mkv
+          printf ';FFMETADATA1\n[CHAPTER]\nTIMEBASE=1/1\nSTART=0\nEND=40\ntitle=Cold open\n[CHAPTER]\nTIMEBASE=1/1\nSTART=40\nEND=130\ntitle=Intro\n[CHAPTER]\nTIMEBASE=1/1\nSTART=130\nEND=520\ntitle=Part one\n[CHAPTER]\nTIMEBASE=1/1\nSTART=520\nEND=600\ntitle=Credits\n' > ch.txt
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "gradients=s=1280x720:r=15:d=600:c0=0x1FB5AB:c1=0x8459A3:c2=0xDE4C87:c3=0x203040:speed=0.01" -f lavfi -i "sine=f=220:d=600" -i s.srt -i ch.txt -map_metadata 3 -map_chapters 3 -map 0 -map 1 -map 1 -map 2 -c:v libx264 -preset ultrafast -crf 32 -pix_fmt yuv420p -c:a aac -b:a 64k -c:s srt -metadata:s:a:0 language=eng -metadata:s:a:1 language=fra -metadata:s:s:0 language=eng clip.mkv
           ls -la clip.mkv
           nohup node tools/bish/addon.js clip.mkv > addon.log 2>&1 &
           sleep 2; curl -s localhost:7000/manifest.json

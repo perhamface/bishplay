@@ -468,7 +468,7 @@ private fun BishControlRow(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         val canPause = uiState.isPlaying || uiState.isExoBufferingWithPlayIntent
         if (!uiState.isLive) {
