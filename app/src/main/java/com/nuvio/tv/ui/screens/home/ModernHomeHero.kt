@@ -433,8 +433,12 @@ internal fun ModernHeroMediaLayer(
     }
 
     var heroMediaRect by remember { mutableStateOf<Rect?>(null) }
+    // bishPLAY: the backdrop only fills the window right of the bar, centred in it.
+    val isBish = NuvioTheme.currentTheme == com.nuvio.tv.domain.model.AppTheme.BISHPLAY
+    val mediaModifier = if (isBish) modifier.bishHeroWindow(isFullScreen) else modifier
+    val backdropAlignment = if (isBish) Alignment.Center else Alignment.TopEnd
     Box(
-        modifier = modifier.onGloballyPositioned { coordinates ->
+        modifier = mediaModifier.onGloballyPositioned { coordinates ->
             val rect = Rect(coordinates.positionInWindow(), coordinates.size.toSize())
             if (heroMediaRect != rect) heroMediaRect = rect
         }
@@ -454,7 +458,7 @@ internal fun ModernHeroMediaLayer(
                             alpha = (1f - backdropBlend.value) * (1f - transitionProgressState.value)
                         },
                     contentScale = ContentScale.Crop,
-                    alignment = Alignment.TopEnd
+                    alignment = backdropAlignment
                 )
             }
         }
@@ -473,7 +477,7 @@ internal fun ModernHeroMediaLayer(
                             alpha = backdropBlend.value * (1f - transitionProgressState.value)
                         },
                     contentScale = ContentScale.Crop,
-                    alignment = Alignment.TopEnd
+                    alignment = backdropAlignment
                 )
             }
         }
