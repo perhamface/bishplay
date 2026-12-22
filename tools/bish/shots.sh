@@ -10,6 +10,7 @@ adb shell wm size; adb shell wm density
 adb install -r -g "$APK"
 adb logcat -c
 n=0
+adb() { timeout 40 adb "$@"; }  # a stuck emulator must not hold up the whole run
 while IFS= read -r line <&3 || [ -n "$line" ]; do
   line="${line%%#*}"; set -- $line; [ $# -eq 0 ] && continue
   cmd="$1"; shift

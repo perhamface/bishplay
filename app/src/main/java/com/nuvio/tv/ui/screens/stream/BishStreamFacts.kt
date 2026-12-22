@@ -1,9 +1,10 @@
 package com.nuvio.tv.ui.screens.stream
 
-import android.util.LruCache
 import com.nuvio.tv.core.streams.StreamRankingFacts
 import com.nuvio.tv.core.streams.StreamReleaseQuality
 import com.nuvio.tv.domain.model.Stream
+import com.nuvio.tv.domain.model.StreamDebridCacheState
+import java.util.Collections
 import java.util.Locale
 
 /** The quick filters beside the bishPLAY source list. */
@@ -51,7 +52,14 @@ internal data class BishStreamFacts(
     val sizeLabel: String?
 ) {
     companion object {
-        private val cache = LruCache<String, BishStreamFacts>(800)
+        /** Rows re-read their facts on every scroll, so keep the last few hundred. */
+        private const val CACHE_SIZE = 800
+        private val cache: MutableMap<String, BishStreamFacts> = Collections.synchronizedMap(
+            object : LinkedHashMap<String, BishStreamFacts>(64, 0.75f, true) {
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, BishStreamFacts>): Boolean =
+                    size > CACHE_SIZE
+            }
+        )
         private val seedsPattern = Regex("👤\\s*(\\d{1,6})")
         private val sizePattern = Regex("(\\d+(?:[.,]\\d+)?)\\s*(TB|GB|GiB|MB|MiB)\\b", RegexOption.IGNORE_CASE)
         private val cachedPattern = Regex("\\[[A-Z]{2,3}\\+]|⚡")
@@ -61,10 +69,10 @@ internal data class BishStreamFacts(
             val filename = stream.behaviorHints?.filename.orEmpty()
             val key = listOf(
                 stream.quality, stream.name, stream.title, stream.description, filename,
-                stream.behaviorHints?.videoSize?.toString()
+                stream.behaviorHints?.videoSize?.toString(), stream.debridCacheStatus?.state?.name
             ).joinToString("\u0000")
-            cache.get(key)?.let { return it }
-            return parse(stream, filename).also { cache.put(key, it) }
+            cache[key]?.let { return it }
+            return parse(stream, filename).also { cache[key] = it }
         }
 
         private fun parse(stream: Stream, filename: String): BishStreamFacts {
@@ -118,7 +126,8 @@ internal data class BishStreamFacts(
                 headline = listOfNotNull(release, codec).joinToString(" · ").takeIf { it.isNotBlank() },
                 tags = tags,
                 isHdr = hasDv || hasHdr,
-                isCached = cachedPattern.containsMatchIn(name),
+                isCached = stream.debridCacheStatus?.state == StreamDebridCacheState.CACHED ||
+                    cachedPattern.containsMatchIn(name),
                 seeds = seedsPattern.find(body)?.groupValues?.get(1)?.toIntOrNull(),
                 sizeLabel = stream.behaviorHints?.videoSize?.takeIf { it > 0 }?.let(::formatSize)
                     ?: sizePattern.find(body)?.let {

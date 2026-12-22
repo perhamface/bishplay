@@ -193,13 +193,16 @@ fun StreamScreen(
 
     val isBish = isBishTheme()
     var bishFilter by rememberSaveable { mutableStateOf(BishStreamFilter.ALL) }
-    val displayedStreams = remember(uiState.filteredStreams, bishFilter, isBish) {
+    val bishMatches = remember(uiState.filteredStreams, bishFilter, isBish) {
         if (!isBish || bishFilter == BishStreamFilter.ALL) {
-            uiState.filteredStreams
+            emptyList()
         } else {
             uiState.filteredStreams.filter { bishFilter.matches(BishStreamFacts.of(it)) }
         }
     }
+    // An addon with nothing in the chosen quality shows its whole list instead of an empty one.
+    val activeBishFilter = if (bishMatches.isEmpty()) BishStreamFilter.ALL else bishFilter
+    val displayedStreams = if (activeBishFilter == BishStreamFilter.ALL) uiState.filteredStreams else bishMatches
     val bishFilters = remember { mutableStateOf(listOf(BishStreamFilter.ALL)) }
     if (isBish) {
         // Read release info off the main thread; the rows and filters then hit the cache.
@@ -208,7 +211,7 @@ fun StreamScreen(
             bishFilters.value = withContext(Dispatchers.Default) {
                 val facts = streams.map { BishStreamFacts.of(it) }
                 BishStreamFilter.entries.filter { filter ->
-                    filter == BishStreamFilter.ALL || filter == bishFilter || facts.any(filter::matches)
+                    filter == BishStreamFilter.ALL || facts.any(filter::matches)
                 }
             }
         }
@@ -524,7 +527,7 @@ fun StreamScreen(
                     BishStreamAside(
                         state = uiState,
                         filters = bishFilters.value,
-                        selectedFilter = bishFilter,
+                        selectedFilter = activeBishFilter,
                         filterFocusRequesters = bishFilterRequesters,
                         onFilterSelected = { bishFilter = it },
                         onMoveToList = { runCatching { bishListRequester.requestFocus() } },
@@ -613,10 +616,10 @@ fun StreamScreen(
                     onRetry = { viewModel.onEvent(StreamScreenEvent.OnRetry) },
                     onExpandStreams = { viewModel.expandFilteredStreamsIfNeeded() },
                     hazeState = streamHazeState,
-                    bishFilter = bishFilter,
+                    bishFilter = activeBishFilter,
                     listFocusRequester = bishListRequester,
                     onListStartKey = if (isBish && bishFilters.value.size > 1) {
-                        { runCatching { bishFilterRequesters.getValue(bishFilter).requestFocus() } }
+                        { runCatching { bishFilterRequesters.getValue(activeBishFilter).requestFocus() } }
                     } else {
                         null
                     },
