@@ -1,5 +1,5 @@
 name: bishPLAY TV screenshots
-# Work-branch only: builds bishPLAY for the emulator, drives it like a remote and uploads screenshots.
+# Work-branch only: builds bishPLAY for the emulator, drives it like a remote and hands back screenshots.
 on:
   push:
     branches: [bish-wip]
@@ -11,14 +11,34 @@ permissions:
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-      - name: Get APK
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - name: Test-only tweaks (emulator CPU only, plain http for the local test addon)
         run: |
-          curl -sSL -o app.apk "https://github.com/perhamface/bishplay/releases/latest/download/bishplay-x86.apk"
-          ls -la app.apk
-      - run: sudo apt-get install -y -qq imagemagick >/dev/null
+          sed -i 's|include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")|include("x86")|; s|isUniversalApk = true|isUniversalApk = false|' app/build.gradle.kts
+          sed -i 's|return "https://$rest"|return if (rest.startsWith("10.0.2.2")) "http://$rest" else "https://$rest"|' app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkParser.kt
+          for f in local.properties local.dev.properties; do printf 'NUVIO_SUPABASE_URL=https://bishplay.invalid\nNUVIO_SUPABASE_ANON_KEY=disabled\n' > $f; done
+          python3 native/usenet/scripts/fetch_prebuilts.py
+      - name: Compile
+        run: ./gradlew :app:compileFullDebugKotlin --console=plain
+      - name: Package
+        run: |
+          ./gradlew :app:assembleFullDebug --console=plain
+          find app/build/outputs/apk -name '*.apk' | xargs ls -la
+          cp "$(find app/build/outputs/apk -name '*x86*.apk' | head -1)" app.apk
+      - name: Test clip and addon
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick ffmpeg >/dev/null
+          printf '1\n00:00:01,000 --> 00:09:50,000\nSample subtitle line for checking the layout\n' > s.srt
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "gradients=s=1280x720:r=15:d=600:c0=0x1FB5AB:c1=0x8459A3:c2=0xDE4C87:c3=0x203040:speed=0.01" -f lavfi -i "sine=f=220:d=600" -i s.srt -map 0 -map 1 -map 1 -map 2 -c:v libx264 -preset ultrafast -crf 32 -pix_fmt yuv420p -c:a aac -b:a 64k -c:s srt -metadata:s:a:0 language=eng -metadata:s:a:1 language=fra -metadata:s:s:0 language=eng clip.mkv
+          ls -la clip.mkv
+          nohup node tools/bish/addon.js clip.mkv > addon.log 2>&1 &
+          sleep 2; curl -s localhost:7000/manifest.json
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -39,7 +59,8 @@ jobs:
       - name: Save screenshots to the throwaway bish-shots branch
         if: always()
         run: |
-          mkdir -p /tmp/out && cp -r shots /tmp/out/ || true
+          mkdir -p /tmp/out && cp -r shots /tmp/out/ || exit 0
+          tail -60 addon.log > /tmp/out/shots/addon.txt || true
           cd /tmp/out
           for f in shots/*.png; do convert "$f" -quality 88 "${f%.png}.jpg" && rm "$f"; done
           git init -q -b bish-shots .

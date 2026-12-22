@@ -3660,4 +3660,19 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+
+    <!-- bishPLAY -->
+    <string name="bish_library" translatable="false">Library</string>
+    <string name="bish_trailer" translatable="false">Trailer</string>
+    <string name="bish_series" translatable="false">SERIES</string>
+    <string name="bish_film" translatable="false">FILM</string>
+    <string name="bish_starring" translatable="false">Starring %1$s</string>
+    <string name="bish_episode_count" translatable="false">%1$d EPISODES</string>
+    <string name="bish_up_next" translatable="false">UP NEXT</string>
+    <string name="bish_pick_a" translatable="false">PICK A</string>
+    <string name="bish_source" translatable="false">SOURCE</string>
+    <string name="bish_show_me" translatable="false">SHOW ME</string>
+    <string name="bish_filter_all" translatable="false">ALL</string>
+    <string name="bish_ends" translatable="false">ENDS %1$s</string>
+    <string name="bish_cached" translatable="false">CACHED</string>
 </resources>

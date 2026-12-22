@@ -11,13 +11,15 @@ import androidx.tv.material3.Typography
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.AppFont
 
+// Static weights: the variable Outfit file defaults to its Thin instance, which is what showed up
+// on every screen when no variation settings were given.
 val OutfitFamily = FontFamily(
-    Font(R.font.outfit_variable, FontWeight.Normal),
-    Font(R.font.outfit_variable, FontWeight.Medium),
-    Font(R.font.outfit_variable, FontWeight.SemiBold),
-    Font(R.font.outfit_variable, FontWeight.Bold),
-    Font(R.font.outfit_variable, FontWeight.ExtraBold),
-    Font(R.font.outfit_variable, FontWeight.Black)
+    Font(R.font.outfit_regular, FontWeight.Normal),
+    Font(R.font.outfit_medium, FontWeight.Medium),
+    Font(R.font.outfit_semibold, FontWeight.SemiBold),
+    Font(R.font.outfit_bold, FontWeight.Bold),
+    Font(R.font.outfit_extrabold, FontWeight.ExtraBold),
+    Font(R.font.outfit_black, FontWeight.Black)
 )
 
 val DMSansFamily = FontFamily(

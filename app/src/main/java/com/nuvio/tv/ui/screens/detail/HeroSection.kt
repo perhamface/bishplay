@@ -142,8 +142,46 @@ fun HeroContentSection(
     onHeroActionFocused: () -> Unit = {},
     onPlayFocusRestored: () -> Unit = {},
     onShowFullDescription: () -> Unit = {},
-    onTruncationChanged: (Boolean) -> Unit = {}
+    onTruncationChanged: (Boolean) -> Unit = {},
+    hasEpisodeBand: Boolean = false
 ) {
+    if (com.nuvio.tv.ui.components.bish.isBishTheme()) {
+        BishHeroContent(
+            meta = meta,
+            nextToWatch = nextToWatch,
+            hasEpisodeBand = hasEpisodeBand,
+            onPlayClick = onPlayClick,
+            isPlayEnabled = isPlayEnabled,
+            onPlayLongPress = onPlayLongPress,
+            isInLibrary = isInLibrary,
+            onToggleLibrary = onToggleLibrary,
+            onLibraryLongPress = onLibraryLongPress,
+            isWatched = isMovieWatched,
+            isWatchedPending = isMovieWatchedPending,
+            onToggleWatched = onToggleMovieWatched,
+            ratingState = ratingState,
+            onRateClick = onRateClick,
+            trailerAvailable = trailerAvailable,
+            onTrailerClick = onTrailerClick,
+            showRandomEpisodeButton = showRandomEpisodeButton,
+            episodeShuffle = episodeShuffle,
+            shuffleActionPending = shuffleActionPending,
+            onRandomEpisodeClick = onRandomEpisodeClick,
+            randomEpisodeFocusRequester = randomEpisodeFocusRequester,
+            hideLogoDuringTrailer = hideLogoDuringTrailer,
+            mdbListRatings = mdbListRatings,
+            mdbListRatingOrder = mdbListRatingOrder,
+            hideMetaInfoImdb = hideMetaInfoImdb,
+            tmdbRating = tmdbRating,
+            isTrailerPlaying = isTrailerPlaying,
+            playButtonFocusRequester = playButtonFocusRequester,
+            restorePlayFocusToken = restorePlayFocusToken,
+            onHeroActionFocused = onHeroActionFocused,
+            onPlayFocusRestored = onPlayFocusRestored,
+            onShowFullDescription = onShowFullDescription
+        )
+        return
+    }
     val context = LocalContext.current
     val isSeriesApi = remember(meta.apiType) {
         meta.apiType.equals("series", ignoreCase = true) || meta.apiType.equals("tv", ignoreCase = true)
@@ -978,7 +1016,7 @@ private fun formatYearRange(releaseInfo: String?): String? {
  * every branch below could reach the end with a total of zero and render a literal "0m" in the
  * metadata row. The caller already drops a null.
  */
-private fun formatRuntime(runtime: String): String? {
+internal fun formatRuntime(runtime: String): String? {
     val trimmed = runtime.trim()
     // Already in "Xh Ym" or "Xh" format
     if (trimmed.contains('h') || trimmed.contains('m')) {

@@ -81,13 +81,16 @@ fun SynopsisDescription(
     upFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester? = null,
     onFocused: () -> Unit = {},
-    onTruncationChanged: (Boolean) -> Unit = {}
+    onTruncationChanged: (Boolean) -> Unit = {},
+    textStyle: androidx.compose.ui.text.TextStyle? = null,
+    textColor: Color? = null,
+    showReadMore: Boolean = true
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val highlightInset = 12.dp
     val readMoreLabel = stringResource(R.string.hero_synopsis_read_more)
-    val textStyle = MaterialTheme.typography.bodyMedium.copy(
+    val resolvedTextStyle = (textStyle ?: MaterialTheme.typography.bodyMedium).copy(
         textDirection = description.contentTextDirection()
     )
     val textMeasurer = rememberTextMeasurer()
@@ -95,7 +98,7 @@ fun SynopsisDescription(
 
     BoxWithConstraints(modifier = modifier) {
         val maxTextWidth = constraints.maxWidth
-        val isTruncated = remember(description, maxLines, textStyle, maxTextWidth, density) {
+        val isTruncated = remember(description, maxLines, resolvedTextStyle, maxTextWidth, density) {
             val insetPx = with(density) { (highlightInset * 2).roundToPx() }
             val textConstraints = if (constraints.hasBoundedWidth) {
                 Constraints(maxWidth = (maxTextWidth - insetPx).coerceAtLeast(0))
@@ -104,7 +107,7 @@ fun SynopsisDescription(
             }
             textMeasurer.measure(
                 text = description,
-                style = textStyle,
+                style = resolvedTextStyle,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = maxLines,
                 constraints = textConstraints
@@ -155,7 +158,7 @@ fun SynopsisDescription(
                             onClick = onShowFullDescription
                         )
                         .semantics { role = Role.Button; contentDescription = readMoreLabel }
-                        .padding(horizontal = highlightInset, vertical = 8.dp)
+                        .padding(horizontal = highlightInset, vertical = if (showReadMore) 8.dp else 4.dp)
                 } else {
                     Modifier
                 }
@@ -163,12 +166,12 @@ fun SynopsisDescription(
         ) {
             Text(
                 text = description,
-                style = textStyle,
-                color = NuvioTheme.colors.TextPrimary,
+                style = resolvedTextStyle,
+                color = textColor ?: NuvioTheme.colors.TextPrimary,
                 maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis
             )
-            if (isTruncated) {
+            if (isTruncated && showReadMore) {
                 Text(
                     text = stringResource(R.string.hero_synopsis_read_more),
                     style = MaterialTheme.typography.labelMedium,
