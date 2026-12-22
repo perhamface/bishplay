@@ -1,0 +1,20 @@
+launch
+sleep 25
+shot launch
+sleep 10
+shot launch2
+key DPAD_CENTER
+sleep 8
+shot after_ok
+key DPAD_CENTER
+sleep 8
+shot after_ok2
+key DPAD_DOWN
+sleep 4
+shot down1
+key DPAD_CENTER
+sleep 10
+shot open1
+key DPAD_DOWN
+sleep 4
+shot open1_down
