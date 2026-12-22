@@ -5,76 +5,107 @@ sleep 10
 open stremio://10.0.2.2:7000/manifest.json
 sleep 6
 key DPAD_CENTER
-sleep 6
-key DPAD_LEFT DPAD_LEFT DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 8
+key DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP
+sleep 1
+shot addons_top
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+shot addons_entry
+key DPAD_DOWN DPAD_DOWN DPAD_RIGHT
+sleep 1
+key DPAD_CENTER
+sleep 2
+shot addons_remove
+key BACK
+sleep 2
+key BACK
+sleep 4
+key DPAD_LEFT
+sleep 1
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
 shot sidebar
 key DPAD_CENTER
-sleep 4
+sleep 5
 shot settings
 key DPAD_DOWN DPAD_DOWN
 sleep 2
-shot settings_rail
+shot rail_down2
 key DPAD_RIGHT
 sleep 2
-shot settings_detail
+shot appearance
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
-shot settings_detail_down
+shot appearance_down
 key BACK
 sleep 1
 key DPAD_DOWN
 sleep 1
 key DPAD_RIGHT
 sleep 2
-shot settings_layout
-key BACK
-sleep 1
+shot layout
 key DPAD_DOWN DPAD_DOWN
 sleep 1
-key DPAD_RIGHT
-sleep 2
-shot settings_playback
-key DPAD_CENTER
-sleep 2
-shot settings_playback_ok
+shot layout_down
 key BACK
 sleep 1
-key BACK
-sleep 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+key DPAD_DOWN
 sleep 1
 key DPAD_RIGHT
 sleep 2
-shot settings_advanced
-key DPAD_CENTER
-sleep 2
-shot settings_dialog
+shot discovery
 key BACK
 sleep 1
-key BACK
-sleep 1
-key DPAD_UP DPAD_UP DPAD_UP DPAD_UP
+key DPAD_DOWN
 sleep 1
 key DPAD_RIGHT
 sleep 2
-shot settings_discovery
-key DPAD_CENTER
-sleep 5
-shot addons
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot addons_down
-key DPAD_DOWN DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 1
-shot addons_buttons
+shot playback
 key DPAD_CENTER
 sleep 2
-shot addons_remove
+shot playback_ok
+key DPAD_DOWN
+sleep 1
+key DPAD_CENTER
+sleep 2
+shot playback_ok2
 key BACK
 sleep 1
+key BACK
+sleep 1
+shot back_on_rail
+key DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot integration
+key BACK
+sleep 1
+key DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot tracking
+key BACK
+sleep 1
+key DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot advanced
+key DPAD_CENTER
+sleep 2
+shot dialog
+key BACK
+sleep 1
+key BACK
+sleep 1
+key DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot about
 open nuvio://series/tt0903747
 sleep 14
 key DPAD_CENTER
@@ -96,6 +127,9 @@ sleep 2
 key DPAD_RIGHT
 sleep 2
 shot subs_style
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+shot subs_style_down
 key BACK
 sleep 2
 key DPAD_CENTER

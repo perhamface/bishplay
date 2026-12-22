@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components.bish
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.animation.core.animateFloatAsState
@@ -153,9 +154,19 @@ fun BishStripe(modifier: Modifier = Modifier) {
     )
 }
 
-/** [BishStripe] painted on a container's own top edge, for screens and panels with inner padding. */
+/**
+ * [BishStripe] painted on a container's own top edge, for screens and panels with inner padding.
+ * Drawn last, so scrolling content passes underneath it.
+ */
 internal fun Modifier.bishTopStripe(enabled: Boolean = true, height: Dp = StripeHeight): Modifier =
-    if (enabled) drawBehind { drawBishStripe(height.toPx()) } else this
+    if (enabled) {
+        drawWithContent {
+            drawContent()
+            drawBishStripe(height.toPx())
+        }
+    } else {
+        this
+    }
 
 private val StripeHeight = 7.dp
 

@@ -677,7 +677,7 @@ fun AddonManagerScreen(
                         if (isBish) {
                             BishGroupLabel(
                                 text = stringResource(R.string.addon_installed_section).uppercase(),
-                                modifier = Modifier.padding(start = 4.dp, top = 10.dp)
+                                modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp)
                             )
                         } else {
                             Text(
