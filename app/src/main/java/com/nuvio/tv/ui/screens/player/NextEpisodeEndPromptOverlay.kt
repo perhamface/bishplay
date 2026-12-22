@@ -2,6 +2,10 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
+import androidx.compose.ui.unit.sp
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -51,6 +55,7 @@ fun NextEpisodeEndPromptOverlay(
     val returnFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val nextEpisodeText = nextEpisodeEndPromptLabel(nextEpisode)
+    val isBish = isBishTheme()
 
     LaunchedEffect(nextEpisode.videoId) {
         focusManager.clearFocus(force = true)
@@ -61,7 +66,7 @@ fun NextEpisodeEndPromptOverlay(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.9f))
+            .background(if (isBish) BishPalette.ink.copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.9f))
             .zIndex(3f),
         contentAlignment = Alignment.Center
     ) {
@@ -75,7 +80,11 @@ fun NextEpisodeEndPromptOverlay(
         ) {
             Text(
                 text = stringResource(R.string.player_next_episode_prompt_title),
-                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+                style = if (isBish) {
+                    bishText(40.sp, tracking = -0.035f, lineHeight = 43.sp)
+                } else {
+                    MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold)
+                },
                 color = Color.White,
                 textAlign = TextAlign.Center
             )
@@ -90,15 +99,23 @@ fun NextEpisodeEndPromptOverlay(
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
 
             Text(
-                text = stringResource(R.string.next_episode_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White.copy(alpha = 0.46f),
+                text = stringResource(if (isBish) R.string.bish_up_next else R.string.next_episode_label),
+                style = if (isBish) {
+                    bishText(11.sp, FontWeight.ExtraBold, tracking = 0.2f)
+                } else {
+                    MaterialTheme.typography.labelLarge
+                },
+                color = if (isBish) BishPalette.yellow else Color.White.copy(alpha = 0.46f),
                 textAlign = TextAlign.Center
             )
 
             Text(
                 text = nextEpisodeText,
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+                style = if (isBish) {
+                    bishText(20.sp, FontWeight.ExtraBold)
+                } else {
+                    MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium)
+                },
                 color = Color.White.copy(alpha = 0.88f),
                 textAlign = TextAlign.Center,
                 maxLines = 2,

@@ -31,12 +31,10 @@ key DPAD_RIGHT
 key DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER
 shot late_controls
 sleep 7
-shot late1
-sleep 5
-shot late2
-sleep 5
-shot late3
-sleep 6
-shot late4
-sleep 10
-shot late5
+shot end_prompt
+key DPAD_RIGHT
+sleep 1
+shot end_prompt_no
+key DPAD_LEFT DPAD_CENTER
+sleep 12
+shot next_episode

@@ -5,6 +5,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.bishFocus
 import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.runtime.mutableStateMapOf
@@ -4582,6 +4583,36 @@ internal fun PlayerOverlayButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    if (isBishTheme()) {
+        var focused by remember { mutableStateOf(false) }
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier
+                .bishFocus(focused = focused, ringColor = BishPalette.white)
+                .onFocusChanged { focused = it.isFocused }
+                .then(modifier),
+            colors = ButtonDefaults.colors(
+                containerColor = BishInk.card,
+                contentColor = BishPalette.white,
+                focusedContainerColor = BishPalette.yellow,
+                focusedContentColor = BishPalette.ink,
+                pressedContainerColor = BishPalette.yellow,
+                pressedContentColor = BishPalette.ink
+            ),
+            shape = ButtonDefaults.shape(shape = CircleShape),
+            scale = ButtonDefaults.scale(focusedScale = 1f),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = text,
+                style = bishText(13.sp, FontWeight.ExtraBold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        return
+    }
     val shape = RoundedCornerShape(NuvioTheme.spacing.xxl)
     Button(
         onClick = onClick,
