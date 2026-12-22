@@ -125,21 +125,21 @@ internal fun BishDetailShards(
                         )
                         if (!hasEpisodeBand) {
                             drawPath(
-                                shape(
+                                shape(listOf(
                                     Offset(edge(heroH) - w * 0.073f, heroH),
                                     Offset(edge(heroH) + 1f, heroH),
                                     Offset(edge(heroH * 0.75f) + 1f, heroH * 0.75f)
-                                ),
+                                )),
                                 BishPalette.teal
                             )
                         }
                         drawPath(
-                            shape(
+                            shape(listOf(
                                 Offset(edge(0f), 0f),
                                 Offset(edge(0f) + bar, 0f),
                                 Offset(edge(heroH) + bar, heroH),
                                 Offset(edge(heroH), heroH)
-                            ),
+                            )),
                             BishPalette.yellow
                         )
                     }
