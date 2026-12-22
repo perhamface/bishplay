@@ -1,0 +1,2 @@
+addon on 7000
+GET /manifest.json 
