@@ -104,7 +104,7 @@ internal fun BishDetailShards(
                 val rtl = layoutDirection == LayoutDirection.Rtl
                 val bar = BishDetailGeometry.barWidth(w)
                 fun edge(y: Float) = BishDetailGeometry.barEdge(w, y)
-                fun shape(vararg points: Offset) = Path().apply {
+                fun shape(points: List<Offset>) = Path().apply {
                     points.forEachIndexed { index, p ->
                         val x = if (rtl) w - p.x else p.x
                         if (index == 0) moveTo(x, p.y) else lineTo(x, p.y)
@@ -115,12 +115,12 @@ internal fun BishDetailShards(
                 if (scroll < heroH) {
                     translate(top = -scroll) {
                         drawPath(
-                            shape(Offset(0f, 0f), Offset(edge(0f) + 1f, 0f), Offset(edge(heroH) + 1f, heroH), Offset(0f, heroH)),
+                            shape(listOf(Offset(0f, 0f), Offset(edge(0f) + 1f, 0f), Offset(edge(heroH) + 1f, heroH), Offset(0f, heroH))),
                             ink
                         )
                         val pinkTip = (w * 0.225f).coerceAtMost(heroH * 0.62f)
                         drawPath(
-                            shape(Offset(edge(0f) - w * 0.0885f, 0f), Offset(edge(0f) + 1f, 0f), Offset(edge(pinkTip) + 1f, pinkTip)),
+                            shape(listOf(Offset(edge(0f) - w * 0.0885f, 0f), Offset(edge(0f) + 1f, 0f), Offset(edge(pinkTip) + 1f, pinkTip))),
                             BishPalette.pink
                         )
                         if (!hasEpisodeBand) {
