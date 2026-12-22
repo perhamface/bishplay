@@ -77,7 +77,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: { ref: 1f6c81c, fetch-depth: 0 }
+        with: { ref: 1f6c81ca60258c6cca48d8be2cb6669cc230cf87 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
