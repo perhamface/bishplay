@@ -76,6 +76,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
@@ -112,6 +114,9 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.RewatchMarker
 import com.nuvio.tv.ui.components.WatchedMarker
 import com.nuvio.tv.ui.theme.NuvioMotion
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.domain.model.CardDepthSurface
 import com.nuvio.tv.ui.components.LocalCardDepthStyle
@@ -172,6 +177,7 @@ fun SeasonTabs(
     isFocusEnabled: Boolean = true,
     posterStyle: SeasonPosterTabsStyle? = null
 ) {
+    val isBish = isBishTheme()
     // Move season 0 (specials) to the end
     val sortedSeasons = remember(seasons) { seasonTabOrder(seasons) }
 
@@ -274,8 +280,18 @@ fun SeasonTabs(
                 }
                 .focusGroup(),
             state = lazyListState,
-            contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xl),
-            horizontalArrangement = Arrangement.spacedBy(if (posterStyle != null) NuvioTheme.spacing.lg else NuvioTheme.spacing.md)
+            contentPadding = if (isBish) {
+                PaddingValues(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, top = 14.dp, bottom = 4.dp)
+            } else {
+                PaddingValues(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xl)
+            },
+            horizontalArrangement = Arrangement.spacedBy(
+                when {
+                    posterStyle != null -> NuvioTheme.spacing.lg
+                    isBish -> 6.dp
+                    else -> NuvioTheme.spacing.md
+                }
+            )
         ) {
             items(sortedSeasons, key = { it }) { season ->
                 val isSelected = season == selectedSeason
@@ -323,8 +339,10 @@ private fun SeasonTab(
     onLongPress: (Int) -> Unit,
     onFocused: (Int, Boolean) -> Unit
 ) {
-    val tabShape = remember(isPosterMode) {
-        RoundedCornerShape(if (isPosterMode) SEASON_TAB_POSTER_CORNER_RADIUS else 20.dp)
+    val isBish = isBishTheme()
+    val isBishText = isBish && !isPosterMode
+    val tabShape = remember(isPosterMode, isBish) {
+        RoundedCornerShape(if (isPosterMode) SEASON_TAB_POSTER_CORNER_RADIUS else if (isBish) 6.dp else 20.dp)
     }
     val tabBorder = CardDefaults.border(
         focusedBorder = Border(
@@ -350,9 +368,18 @@ private fun SeasonTab(
     val label = if (season == 0) stringResource(R.string.episodes_specials) else stringResource(R.string.episodes_season, season)
     val isHighlighted = isFocused || (isSelected && !rowHasFocus)
     val containerColor by animateColorAsState(
-        targetValue = if (isSelected) NuvioTheme.colors.SurfaceVariant else NuvioTheme.colors.BackgroundCard,
+        targetValue = when {
+            isBishText && isSelected -> BishPalette.purple
+            isBishText -> Color.Transparent
+            isSelected -> NuvioTheme.colors.SurfaceVariant
+            else -> NuvioTheme.colors.BackgroundCard
+        },
         animationSpec = NuvioMotion.mediumTween(),
         label = "seasonTabContainer"
+    )
+    val bishTilt by animateFloatAsState(
+        targetValue = if (isBishText && (isSelected || isFocused)) -2f else 0f,
+        label = "seasonTabTilt"
     )
     val textColor by animateColorAsState(
         targetValue = when {
@@ -374,6 +401,7 @@ private fun SeasonTab(
                 }
             },
             modifier = Modifier
+                .graphicsLayer { rotationZ = bishTilt }
                 .focusRequester(focusRequester)
                 .focusProperties {
                     canFocus = isFocusEnabled
@@ -430,17 +458,29 @@ private fun SeasonTab(
                 containerColor = containerColor,
                 focusedContainerColor = NuvioTheme.colors.Secondary
             ),
-            border = if (isPosterMode && isSelected && !rowHasFocus) selectedPosterTabBorder else tabBorder,
-            scale = tabScale
+            border = when {
+                isBishText -> CardDefaults.border(focusedBorder = Border.None, pressedBorder = Border.None)
+                isPosterMode && isSelected && !rowHasFocus -> selectedPosterTabBorder
+                else -> tabBorder
+            },
+            scale = if (isBishText) CardDefaults.scale(focusedScale = 1.06f) else tabScale
         ) {
             if (isPosterMode) {
                 SeasonPosterImage(posterUrl = posterUrl, shape = tabShape)
             } else {
                 Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleMedium,
+                    text = if (isBish) label.uppercase(Locale.getDefault()) else label,
+                    style = if (isBish) {
+                        bishText(12.sp, FontWeight.ExtraBold, tracking = 0.1f)
+                    } else {
+                        MaterialTheme.typography.titleMedium
+                    },
                     color = textColor,
-                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 20.dp)
+                    modifier = if (isBish) {
+                        Modifier.padding(vertical = 5.dp, horizontal = 12.dp)
+                    } else {
+                        Modifier.padding(vertical = 10.dp, horizontal = 20.dp)
+                    }
                 )
             }
         }
@@ -553,7 +593,9 @@ fun EpisodesRow(
      * False while this row is animating out after a season change. Its cards stay focusable so the
      * focused card keeps focus until the new row takes it, but it no longer triggers season switches.
      */
-    isInteractive: Boolean = true
+    isInteractive: Boolean = true,
+    /** bishPLAY marks this episode as the one to watch next. */
+    upNextEpisodeId: String? = null
 ) {
     val dedupedEpisodes = remember(episodes) { episodes.distinctBy { it.id } }
     var focusedEpisodeId by remember { mutableStateOf<String?>(null) }
@@ -737,7 +779,8 @@ fun EpisodesRow(
                 focusRequester = episodeFocusRequester,
                 isFocusEnabled = restoreEpisodeId.isNullOrBlank() || isRestoreTarget,
                 onFocused = episodeOnFocused,
-                onFocusRestored = episodeOnFocusRestored
+                onFocusRestored = episodeOnFocusRestored,
+                isUpNext = episode.id == upNextEpisodeId
             )
         }
     }
@@ -847,7 +890,8 @@ private fun EpisodeCard(
     focusRequester: FocusRequester,
     isFocusEnabled: Boolean = true,
     onFocused: (() -> Unit)? = null,
-    onFocusRestored: (() -> Unit)? = null
+    onFocusRestored: (() -> Unit)? = null,
+    isUpNext: Boolean = false
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -1017,15 +1061,14 @@ private fun EpisodeCard(
     val textPrimary = NuvioTheme.colors.TextPrimary
     val focusRingBorder = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
 
-    LightweightCard(
-        onClick = {
-            if (longPressTriggered) {
-                longPressTriggered = false
-            } else {
-                onClick()
-            }
-        },
-        modifier = Modifier
+    val cardOnClick: () -> Unit = {
+        if (longPressTriggered) {
+            longPressTriggered = false
+        } else {
+            onClick()
+        }
+    }
+    val cardModifier = Modifier
             .width(cardMetrics.cardWidth)
             .focusRequester(focusRequester)
             .onFocusChanged {
@@ -1071,7 +1114,31 @@ private fun EpisodeCard(
                 if (downFocusRequester != null) {
                     down = downFocusRequester
                 }
-            },
+            }
+
+    if (isBishTheme()) {
+        BishEpisodeCard(
+            title = episode.title.localizeEpisodeTitle(context),
+            number = episode.episode,
+            thumbnail = thumbnailRequest,
+            width = cardMetrics.cardWidth,
+            height = cardMetrics.cardHeight,
+            focused = isFocused,
+            marquee = isFocused && !suppressMarquee,
+            watched = showCompletedBadge,
+            rewatched = showRewatchBadge,
+            progress = progressPercent.takeIf { showProgress },
+            isUpNext = isUpNext,
+            unavailableLabel = strUnavailable.takeIf { isUnavailable },
+            onClick = cardOnClick,
+            modifier = cardModifier
+        )
+        return
+    }
+
+    LightweightCard(
+        onClick = cardOnClick,
+        modifier = cardModifier,
         shape = shape,
         containerColor = Color.Transparent,
         focusedBorder = Border(
@@ -1423,8 +1490,9 @@ private data class EpisodeCardMetrics(
 private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): EpisodeCardMetrics {
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val userCornerRadius = posterCardCornerRadiusDp.dp
-    return remember(screenWidthDp, userCornerRadius) {
-        when {
+    val isBish = isBishTheme()
+    return remember(screenWidthDp, userCornerRadius, isBish) {
+        val metrics = when {
             screenWidthDp >= 1300 -> EpisodeCardMetrics(
                 rowHorizontalPadding = NuvioTheme.spacing.huge,
                 rowVerticalPadding = 18.dp,
@@ -1527,6 +1595,18 @@ private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): Epis
                 statusIconSize = 16.dp,
                 statusRewatchIconSize = 18.dp,
                 statusBadgeInset = 10.dp
+            )
+        }
+        if (!isBish) {
+            metrics
+        } else {
+            // Compact cards with the title underneath, so seasons and episodes share the first screen.
+            metrics.copy(
+                rowHorizontalPadding = NuvioTheme.spacing.xxxl,
+                rowVerticalPadding = 10.dp,
+                itemSpacing = 13.dp,
+                cardWidth = 160.dp,
+                cardHeight = 90.dp
             )
         }
     }

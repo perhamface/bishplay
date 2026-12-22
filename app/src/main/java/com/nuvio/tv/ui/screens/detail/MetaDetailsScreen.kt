@@ -8,6 +8,10 @@ import com.nuvio.tv.ui.navigation.LocalDetailChildClosedEpoch
 import com.nuvio.tv.ui.navigation.LocalDetailChildOverlayVisible
 import android.widget.Toast
 
+import com.nuvio.tv.ui.components.bish.BishInk
+import com.nuvio.tv.ui.components.bish.BishStripe
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.NuvioMotion
 
@@ -102,6 +106,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -1632,7 +1637,14 @@ private fun MetaDetailsContent(
             ): Float = 0f
         }
     }
-    val detailPageBringIntoViewSpec = remember(defaultBringIntoViewSpec) {
+    var seasonTabsHeightPx by remember { mutableIntStateOf(0) }
+    var episodesRowHeightPx by remember { mutableIntStateOf(0) }
+    // bishPLAY: the hero leaves room for the seasons and episodes, so both sit on the first screen.
+    val isBish = isBishTheme()
+    val hasEpisodeBand = isSeries && seasons.isNotEmpty()
+    val bishHeroHeight = bishDetailHeroHeight(hasEpisodeBand)
+    val bishHeroHeightPx = with(LocalDensity.current) { bishHeroHeight.toPx() }
+    val detailPageBringIntoViewSpec = remember(defaultBringIntoViewSpec, isBish, bishHeroHeightPx) {
         @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
         object : BringIntoViewSpec {
             override val scrollAnimationSpec = defaultBringIntoViewSpec.scrollAnimationSpec
@@ -1643,12 +1655,20 @@ private fun MetaDetailsContent(
                 containerSize: Float
             ): Float {
                 if (detailFastScrolling) return 0f
+                if (isBish) {
+                    // Zero-height requests mean "stay where you are".
+                    if (size <= 0f) return 0f
+                    val rowsHeight = (seasonTabsHeightPx + episodesRowHeightPx).toFloat()
+                    if (seasonTabsHeightPx > 0 && episodesRowHeightPx > 0 && kotlin.math.abs(size - rowsHeight) < 2f) {
+                        // Seasons and episodes rest right under the hero instead of pushing it away.
+                        val target = minOf(bishHeroHeightPx, containerSize - size).coerceAtLeast(0f)
+                        return offset - target
+                    }
+                }
                 return defaultBringIntoViewSpec.calculateScrollDistance(offset, size, containerSize)
             }
         }
     }
-    var seasonTabsHeightPx by remember { mutableIntStateOf(0) }
-    var episodesRowHeightPx by remember { mutableIntStateOf(0) }
     val detailRowBringIntoViewResponder = remember(suppressDetailRowRelocation) {
         object : BringIntoViewResponder {
             override fun calculateRectForParent(localRect: Rect): Rect {
@@ -2659,6 +2679,12 @@ private fun MetaDetailsContent(
             isScrolledPastHero = isScrolledPastHero,
             leftGradient = leftGradientBitmap,
             bottomGradient = bottomGradientBitmap,
+            bishHeroHeight = bishHeroHeight,
+            hasEpisodeBand = hasEpisodeBand,
+            heroScrollPx = {
+                if (listState.firstVisibleItemIndex > 0) 1_000_000f
+                else listState.firstVisibleItemScrollOffset.toFloat()
+            },
         )
 
         // Single scrollable column with hero + content
@@ -2891,7 +2917,8 @@ private fun MetaDetailsContent(
                             clearPendingRestore()
                         },
                         onShowFullDescription = { showSynopsisOverlay = true },
-                        onTruncationChanged = { synopsisTruncated = it }
+                        onTruncationChanged = { synopsisTruncated = it },
+                        hasEpisodeBand = hasEpisodeBand
                     )
                 }
             }
@@ -2927,6 +2954,16 @@ private fun MetaDetailsContent(
                             isFocusEnabled = pendingRestoreType != RestoreTarget.EPISODE,
                             posterStyle = seasonPosterStyle
                         )
+                        if (isBish && seasonPosterStyle == null && seasons.size <= 5) {
+                            androidx.tv.material3.Text(
+                                text = stringResource(R.string.bish_episode_count, episodesForSeason.size),
+                                style = bishText(9.sp, androidx.compose.ui.text.font.FontWeight.ExtraBold, tracking = 0.16f),
+                                color = BishInk.muted,
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .padding(end = NuvioTheme.spacing.xxxl, top = 10.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -3020,6 +3057,7 @@ private fun MetaDetailsContent(
                                 onMarkSeasonUnwatched = onMarkSeasonUnwatched,
                                 isSeasonFullyWatched = isSeasonFullyWatched(rowSeason),
                                 selectedSeason = rowSeason,
+                                upNextEpisodeId = nextToWatch?.nextVideoId,
                                 onOpenEpisodeComments = episodeCommentsClick,
                                 showOpenEpisodeComments = shouldShowCommentsSection,
                                 onMarkPreviousEpisodesWatched = onMarkPreviousEpisodesWatched,
@@ -3710,7 +3748,18 @@ private fun BackdropLayer(
     isScrolledPastHero: Boolean,
     leftGradient: ImageBitmap,
     bottomGradient: ImageBitmap,
+    bishHeroHeight: androidx.compose.ui.unit.Dp = 540.dp,
+    hasEpisodeBand: Boolean = false,
+    heroScrollPx: () -> Float = { 0f },
 ) {
+    val isBish = isBishTheme()
+    // bishPLAY keeps the artwork in the window right of the bar and lets it scroll with the hero.
+    val artModifier = if (isBish) {
+        Modifier.fillMaxSize().bishDetailWindow(bishHeroHeight, heroScrollPx)
+    } else {
+        Modifier.fillMaxSize()
+    }
+    val artAlignment = if (isBish) Alignment.Center else Alignment.TopEnd
     var showHeroBackdropUnderlay by remember(heroBackdropRequest, backdropRequest) {
         mutableStateOf(heroBackdropRequest != null)
     }
@@ -3735,6 +3784,7 @@ private fun BackdropLayer(
         targetValue = when {
             isTrailerPlaying && isTrailerShown -> 0f
             isBackgroundTrailerVisible && isTrailerShown -> 0f
+            isBish -> 1f
             isScrolledPastHero -> 0.15f
             else -> 1f
         },
@@ -3752,7 +3802,7 @@ private fun BackdropLayer(
         label = "trailerFade"
     )
     val gradientAlphaState = animateFloatAsState(
-        targetValue = if ((isTrailerPlaying && isTrailerShown) || isScrolledPastHero) 0f else 1f,
+        targetValue = if ((isTrailerPlaying && isTrailerShown) || (isScrolledPastHero && !isBish)) 0f else 1f,
         animationSpec = tween(durationMillis = if (isScrolledPastHero) 300 else 800),
         label = "gradientFade"
     )
@@ -3763,28 +3813,26 @@ private fun BackdropLayer(
             AsyncImage(
                 model = heroBackdropRequest,
                 contentDescription = null,
-                modifier = Modifier
-                    .fillMaxSize()
+                modifier = artModifier
                     .graphicsLayer {
                         alpha = backdropAlphaState.value
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     },
                 contentScale = ContentScale.Crop,
-                alignment = Alignment.TopEnd
+                alignment = artAlignment
             )
         }
         AsyncImage(
             model = backdropRequest,
             contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
+            modifier = artModifier
                 .graphicsLayer {
                     alpha = backdropAlphaState.value
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
             onSuccess = { showHeroBackdropUnderlay = false },
             contentScale = ContentScale.Crop,
-            alignment = Alignment.TopEnd
+            alignment = artAlignment
         )
         if (backgroundTrailerController != null) {
             val trailerOwner = remember { "details_backdrop_${System.identityHashCode(Any())}" }
@@ -3836,7 +3884,16 @@ private fun BackdropLayer(
                     }
             )
         }
-        Box(
+        if (isBish) {
+            BishDetailShards(
+                heroHeight = bishHeroHeight,
+                hasEpisodeBand = hasEpisodeBand,
+                ink = NuvioTheme.colors.Background,
+                scrollPx = heroScrollPx,
+                alpha = { gradientAlphaState.value }
+            )
+            BishStripe(modifier = Modifier.graphicsLayer { alpha = gradientAlphaState.value })
+        } else Box(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithCache {

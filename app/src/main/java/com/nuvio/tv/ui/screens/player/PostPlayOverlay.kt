@@ -2,6 +2,12 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.bishFocus
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.focus.onFocusChanged
 import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioMotion
@@ -107,14 +113,16 @@ fun PostPlayOverlay(
             mode is PostPlayMode.StillWatching -> onContinueStillWatching
             else -> ({})
         }
+        val isBish = isBishTheme()
+        var cardFocused by remember { mutableStateOf(false) }
         Card(
             onClick = onCardClick,
             shape = CardDefaults.shape(shape = RoundedCornerShape(14.dp)),
             colors = CardDefaults.colors(
-                containerColor = Color(0xE3191919),
-                focusedContainerColor = Color(0xE3191919),
+                containerColor = if (isBish) BishPalette.white else Color(0xE3191919),
+                focusedContainerColor = if (isBish) BishPalette.white else Color(0xE3191919),
             ),
-            border = CardDefaults.border(
+            border = if (isBish) CardDefaults.border(border = Border.None, focusedBorder = Border.None, pressedBorder = Border.None) else CardDefaults.border(
                 border = Border(
                     border = BorderStroke(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.16f)),
                     shape = RoundedCornerShape(14.dp),
@@ -127,6 +135,8 @@ fun PostPlayOverlay(
             scale = CardDefaults.scale(focusedScale = 1f),
             modifier = Modifier
                 .width(420.dp)
+                .then(if (isBish) Modifier.bishFocus(cardFocused, cornerRadius = 14.dp, scale = 1.02f) else Modifier)
+                .onFocusChanged { cardFocused = it.hasFocus }
                 .focusRequester(nextEpisodeFocusRequester)
                 .onPlaced {
                     if (isAutoPlay && !controlsVisible && !placedFocused) {
@@ -177,6 +187,8 @@ private fun AutoPlayBody(
 ) {
     val nextEpisode = mode.nextEpisode
     val isPlayable = nextEpisode.hasAired
+    val isBish = isBishTheme()
+    val onCard = if (isBish) BishPalette.ink else Color.White
     Row(
         modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -191,19 +203,20 @@ private fun AutoPlayBody(
 
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
-                text = stringResource(R.string.next_episode_label),
-                color = Color.White.copy(alpha = 0.8f),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
+                text = stringResource(if (isBish) R.string.bish_up_next else R.string.next_episode_label),
+                color = if (isBish) BishPalette.purple else onCard.copy(alpha = 0.8f),
+                fontSize = if (isBish) 10.sp else 11.sp,
+                fontWeight = if (isBish) FontWeight.Black else FontWeight.Medium,
+                letterSpacing = if (isBish) 0.18.em else TextUnit.Unspecified,
             )
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
             Text(
                 text = nextEpisodeDisplayLabel(nextEpisode),
-                color = Color.White,
+                color = onCard,
                 fontSize = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = if (isBish) FontWeight.Black else FontWeight.SemiBold,
             )
             val statusText = when {
                 !isPlayable && !nextEpisode.unairedMessage.isNullOrBlank() -> nextEpisode.unairedMessage
@@ -223,7 +236,7 @@ private fun AutoPlayBody(
                 .padding(start = NuvioTheme.spacing.sm)
                 .clip(CircleShape)
                 .border(
-                    BorderStroke(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.2f)),
+                    BorderStroke(NuvioTheme.spacing.hairline, onCard.copy(alpha = 0.2f)),
                     CircleShape,
                 )
                 .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -232,7 +245,7 @@ private fun AutoPlayBody(
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = null,
-                tint = if (isPlayable) Color.White else Color.White.copy(alpha = 0.65f),
+                tint = if (isPlayable) onCard else onCard.copy(alpha = 0.65f),
                 modifier = Modifier.size(14.dp),
             )
             Text(
@@ -241,7 +254,7 @@ private fun AutoPlayBody(
                 } else {
                     stringResource(R.string.next_episode_unaired)
                 },
-                color = if (isPlayable) Color.White else Color.White.copy(alpha = 0.72f),
+                color = if (isPlayable) onCard else onCard.copy(alpha = 0.72f),
                 fontSize = 12.sp,
                 modifier = Modifier.padding(start = 3.dp),
             )
@@ -261,6 +274,8 @@ private fun StillWatchingBody(
     var continueFocused by remember { mutableStateOf(false) }
 
     val nextEpisode = mode.nextEpisode
+    val isBish = isBishTheme()
+    val onCard = if (isBish) BishPalette.ink else Color.White
     Row(
         modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -279,18 +294,18 @@ private fun StillWatchingBody(
         ) {
             Text(
                 text = stringResource(R.string.still_watching_title),
-                color = Color.White.copy(alpha = 0.8f),
+                color = if (isBish) BishPalette.purple else onCard.copy(alpha = 0.8f),
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
+                fontWeight = if (isBish) FontWeight.Black else FontWeight.Medium,
             )
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
             Text(
                 text = nextEpisodeDisplayLabel(nextEpisode),
-                color = Color.White,
+                color = onCard,
                 fontSize = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = if (isBish) FontWeight.Black else FontWeight.SemiBold,
             )
             if (mode.countdownSec != null) {
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
@@ -307,9 +322,9 @@ private fun StillWatchingBody(
         ) {
             PostPlayPillButton(
                 icon = Icons.Default.PlayArrow,
-                iconTint = Color.White,
+                iconTint = onCard,
                 label = stringResource(R.string.still_watching_continue),
-                textColor = Color.White,
+                textColor = onCard,
                 onClick = onContinue,
                 focusRequester = continueFocusRequester,
                 modifier = Modifier
@@ -326,9 +341,9 @@ private fun StillWatchingBody(
             )
             PostPlayPillButton(
                 icon = Icons.Default.Close,
-                iconTint = Color.White.copy(alpha = 0.65f),
+                iconTint = onCard.copy(alpha = 0.65f),
                 label = stringResource(R.string.still_watching_exit),
-                textColor = Color.White.copy(alpha = 0.72f),
+                textColor = onCard.copy(alpha = 0.72f),
                 onClick = onDismiss,
                 focusRequester = exitFocusRequester,
                 modifier = Modifier.focusProperties {
@@ -350,16 +365,17 @@ private fun PostPlayPillButton(
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
+    val isBish = isBishTheme()
     Card(
         onClick = onClick,
         shape = CardDefaults.shape(shape = CircleShape),
         colors = CardDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = Color.White.copy(alpha = 0.15f),
+            focusedContainerColor = if (isBish) BishPalette.yellow else Color.White.copy(alpha = 0.15f),
         ),
         border = CardDefaults.border(
             border = Border(
-                border = BorderStroke(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.2f)),
+                border = BorderStroke(NuvioTheme.spacing.hairline, (if (isBish) BishPalette.ink else Color.White).copy(alpha = 0.2f)),
                 shape = CircleShape,
             ),
             focusedBorder = Border(
@@ -434,7 +450,7 @@ private fun NextEpisodeThumbnail(
 private fun NextEpisodeStatusLine(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.78f),
+        color = (if (isBishTheme()) BishPalette.ink else Color.White).copy(alpha = 0.78f),
         fontSize = 11.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

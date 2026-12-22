@@ -14,6 +14,10 @@ import com.nuvio.tv.ui.screens.detail.formatPlaybackTime
 import com.nuvio.tv.ui.theme.NuvioMotion
 import kotlinx.coroutines.delay
 
+import com.nuvio.tv.ui.components.bish.BishInk
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.accentBrush
 
@@ -1331,6 +1335,10 @@ fun PlayerScreen(
             )
         }
 
+        val isBish = isBishTheme()
+        // bishPLAY puts the title and clock at the top while the controls are up.
+        val topOverlayInset = if (isBish && uiState.showControls && !uiState.showPauseOverlay) 84.dp else 0.dp
+
         PauseOverlay(
             visible = uiState.showPauseOverlay && uiState.error == null &&
                 !uiState.showLoadingOverlay && !postPlayRecommendationState.isVisible,
@@ -1370,7 +1378,7 @@ fun PlayerScreen(
                 viewModel = viewModel,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(start = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.xl)
+                    .padding(start = NuvioTheme.spacing.xl, top = topOverlayInset + NuvioTheme.spacing.xl)
                     .zIndex(2.75f)
                     .then(playerControlsDim)
             )
@@ -1387,7 +1395,7 @@ fun PlayerScreen(
             totalProgress = uiState.torrentTotalProgress,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg)
+                .padding(top = topOverlayInset + NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg)
                 .zIndex(2.7f)
                 .then(playerControlsDim)
         )
@@ -1432,8 +1440,15 @@ fun PlayerScreen(
             )
         }
 
+        // Skip and next-episode buttons sit above whichever bar is showing.
+        val cornerButtonBottom = when {
+            uiState.showControls -> if (isBish) BishPlayerBandClearance else 122.dp
+            isBish && seekOverlayVisible ->
+                bishSeekBandClearance(hasChapterLine = uiState.showChapterTitle && uiState.chapters.isNotEmpty())
+            else -> 30.dp
+        }
         val skipButtonBottomPaddingState = animateDpAsState(
-            targetValue = if (uiState.showControls) 122.dp else 30.dp,
+            targetValue = cornerButtonBottom,
             animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast),
             label = "skipButtonBottomPadding"
         )
@@ -1482,7 +1497,7 @@ fun PlayerScreen(
             },
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = NuvioTheme.spacing.xxl)
+                .padding(start = if (isBish) 40.dp else NuvioTheme.spacing.xxl)
                 .offset { IntOffset(0, -skipButtonBottomPaddingState.value.roundToPx()) }
                 .zIndex(2.1f)
                 .then(playerControlsDim)
@@ -1500,7 +1515,10 @@ fun PlayerScreen(
             onDismissStillWatching = { viewModel.onEvent(PlayerEvent.OnDismissStillWatchingPrompt) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 26.dp, bottom = if (uiState.showControls) 122.dp else 30.dp)
+                .padding(
+                    end = if (isBish) 40.dp else 26.dp,
+                    bottom = cornerButtonBottom
+                )
                 .zIndex(2.1f)
                 .then(playerControlsDim)
                 .reportSubtitleClearance(subtitleClearanceGapPx) { postPlayClearancePx = it },
@@ -1515,6 +1533,7 @@ fun PlayerScreen(
             },
             modifier = Modifier
                 .align(Alignment.TopStart)
+                .padding(top = topOverlayInset)
                 .then(playerControlsDim)
         )
 
@@ -1552,7 +1571,10 @@ fun PlayerScreen(
             exit = fadeOut(animationSpec = tween(150)),
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = 28.dp, top = NuvioTheme.spacing.xl)
+                .padding(
+                    end = if (isBish) 40.dp else 28.dp,
+                    top = if (isBish) 26.dp else NuvioTheme.spacing.xl
+                )
                 .zIndex(2.15f)
                 .then(playerControlsDim)
         ) {
@@ -2954,6 +2976,57 @@ private fun PlayerControlsOverlay(
     LaunchedEffect(subtitleReportingActive, progressBarClearancePx, titleRightPx) {
         if (subtitleReportingActive) latestTitleBoundsCallback(progressBarClearancePx, titleRightPx)
     }
+    if (isBishTheme()) {
+        var confirmEngineSwitch by remember { mutableStateOf(false) }
+        BishPlayerControls(
+            uiState = uiState,
+            playerBadges = playerBadges,
+            viewModel = viewModel,
+            actions = BishPlayerActions(
+                onPlayPause = onPlayPause,
+                onPlayNextEpisode = onPlayNextEpisode,
+                onShowChapters = onShowChaptersPanel,
+                onShowEpisodes = onShowEpisodesPanel,
+                onShowSources = onShowSourcesPanel,
+                onShowParty = onShowPartyPanel,
+                onShowAudio = onShowAudioDialog,
+                onShowSubtitles = onShowSubtitleDialog,
+                onToggleSubtitles = onToggleSubtitles,
+                onShowSpeed = onShowSpeedDialog,
+                onShowDiscTitles = onShowDiscTitles,
+                onToggleAspectRatio = onToggleAspectRatio,
+                onSwitchEngine = { confirmEngineSwitch = true },
+                onReportIssue = onReportPlaybackIssue,
+                onToggleMore = onToggleMoreActions,
+                onOpenExternal = onOpenInExternalPlayer,
+                onShowStreamInfo = onShowStreamInfo,
+                onResetHideTimer = onResetHideTimer,
+                onHideControls = onHideControls
+            ),
+            playPauseFocusRequester = playPauseFocusRequester,
+            progressBarFocusRequester = progressBarFocusRequester,
+            streamInfoFocusRequester = streamInfoFocusRequester,
+            progressBarUpFocusRequester = progressBarUpFocusRequester,
+            partyActive = partyActive,
+            reportCodeVisible = reportCodeVisible,
+            // The title sits at the top, so subtitles only ever have to clear the band.
+            onBandClearanceChanged = {
+                controlsClearancePx = it
+                progressBarClearancePx = it
+            }
+        )
+        if (confirmEngineSwitch) {
+            EngineSwitchDialog(
+                currentEngine = uiState.internalPlayerEngine,
+                onConfirm = {
+                    confirmEngineSwitch = false
+                    onSwitchPlayerEngine()
+                },
+                onDismiss = { confirmEngineSwitch = false }
+            )
+        }
+        return
+    }
     val customPlayPainter = rememberRawSvgPainter(R.raw.ic_player_play)
     val customPausePainter = rememberRawSvgPainter(R.raw.ic_player_pause)
     val customSubtitlePainter = rememberRawSvgPainter(R.raw.ic_player_subtitles)
@@ -3353,15 +3426,8 @@ private fun PlayerControlsOverlay(
     }
 
     if (showEngineSwitchConfirm) {
-        val targetEngine = if (uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER) {
-            R.string.playback_engine_exoplayer
-        } else {
-            R.string.playback_engine_mvplayer
-        }
-        ConfirmDialog(
-            title = stringResource(R.string.player_engine_switch_title, stringResource(targetEngine)),
-            message = stringResource(R.string.player_engine_switch_message),
-            confirmLabel = stringResource(R.string.action_switch),
+        EngineSwitchDialog(
+            currentEngine = uiState.internalPlayerEngine,
             onConfirm = {
                 showEngineSwitchConfirm = false
                 onSwitchPlayerEngine()
@@ -3372,7 +3438,27 @@ private fun PlayerControlsOverlay(
 }
 
 @Composable
-private fun PlayerControlsProgressBarHost(
+private fun EngineSwitchDialog(
+    currentEngine: InternalPlayerEngine,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val targetEngine = if (currentEngine == InternalPlayerEngine.MVP_PLAYER) {
+        R.string.playback_engine_exoplayer
+    } else {
+        R.string.playback_engine_mvplayer
+    }
+    ConfirmDialog(
+        title = stringResource(R.string.player_engine_switch_title, stringResource(targetEngine)),
+        message = stringResource(R.string.player_engine_switch_message),
+        confirmLabel = stringResource(R.string.action_switch),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
+    )
+}
+
+@Composable
+internal fun PlayerControlsProgressBarHost(
     viewModel: PlayerViewModel,
     chapters: List<PlayerChapter>,
     showChapterTitle: Boolean,
@@ -3692,7 +3778,23 @@ private fun ProgressBar(
             },
         contentAlignment = Alignment.Center
     ) {
-        Box(
+        if (isBishTheme()) {
+            val chapterFractions = remember(chapters, duration) {
+                if (duration <= 0) emptyList() else chapters
+                    .map { it.startMs.toFloat() / duration.toFloat() }
+                    .filter { it > 0f && it < 1f }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .bishTrack(
+                        progress = { animatedProgress },
+                        bufferedProgress = { animatedBufferedProgress },
+                        focused = isFocused,
+                        chapterFractions = { chapterFractions }
+                    )
+            )
+        } else Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(if (isFocused) NuvioTheme.spacing.md else NuvioTheme.spacing.sm)
@@ -3749,6 +3851,30 @@ private fun SeekOverlay(
     chapters: List<PlayerChapter> = emptyList(),
     showChapterTitle: Boolean = true
 ) {
+    if (isBishTheme()) {
+        val chapterIndex = if (showChapterTitle) PlayerChapters.indexAt(chapters, currentPosition) else -1
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            BishSeekBand(
+                currentPosition = currentPosition,
+                duration = duration,
+                chapterTitle = if (chapterIndex >= 0) {
+                    chapters[chapterIndex].title ?: stringResource(R.string.player_chapter_number, chapterIndex + 1)
+                } else {
+                    null
+                }
+            ) {
+                ProgressBar(
+                    currentPosition = currentPosition,
+                    duration = duration,
+                    onSeekPreview = {},
+                    onSeekCommit = {},
+                    bufferedPosition = bufferedPosition,
+                    chapters = chapters
+                )
+            }
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -3828,6 +3954,25 @@ private fun PlayerClockOverlay(
         timeFormatter.format(Date(nowMs + remainingMs))
     } else {
         "--:--"
+    }
+
+    if (isBishTheme()) {
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = timeFormatter.format(Date(nowMs)),
+                style = bishText(28.sp, tracking = -0.04f, lineHeight = 30.sp),
+                color = BishPalette.white
+            )
+            if (!isLive) {
+                Text(
+                    text = stringResource(R.string.bish_ends, endTimeText),
+                    style = bishText(9.5.sp, FontWeight.ExtraBold, tracking = 0.2f),
+                    color = BishInk.soft,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
+        return
     }
 
     Column(

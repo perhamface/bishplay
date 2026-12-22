@@ -1,5 +1,12 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.BishInk
+import com.nuvio.tv.ui.components.bish.BishTag
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.shape.CircleShape
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.Icon
@@ -45,6 +53,8 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.request.transformations
+import com.nuvio.tv.ui.util.TrimTransparentTransformation
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.domain.model.MetaCastMember
 import android.text.format.DateFormat
@@ -137,7 +147,7 @@ private fun PauseOverlayClock(modifier: Modifier = Modifier) {
 
     Text(
         text = formatter.format(Date(nowMillis)),
-        style = MaterialTheme.typography.headlineSmall.copy(
+        style = if (isBishTheme()) bishText(28.sp, tracking = -0.04f) else MaterialTheme.typography.headlineSmall.copy(
             fontWeight = FontWeight.Normal,
             fontSize = 34.sp
         ),
@@ -164,10 +174,12 @@ private fun PauseMetadataView(
         verticalArrangement = Arrangement.Bottom
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            val isBish = isBishTheme()
+            val watching = stringResource(R.string.pause_you_are_watching)
             Text(
-                text = stringResource(R.string.pause_you_are_watching),
-                style = MaterialTheme.typography.bodyLarge,
-                color = NuvioTheme.colors.TextTertiary
+                text = if (isBish) watching.uppercase(Locale.getDefault()) else watching,
+                style = if (isBish) bishText(11.sp, FontWeight.ExtraBold, tracking = 0.2f) else MaterialTheme.typography.bodyLarge,
+                color = if (isBish) BishPalette.yellow else NuvioTheme.colors.TextTertiary
             )
 
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
@@ -176,10 +188,12 @@ private fun PauseMetadataView(
                 var logoFailed by remember(logo) { mutableStateOf(false) }
                 if (!logoFailed) {
                     val context = LocalContext.current
-                    val logoRequest = remember(context, logo) {
+                    val logoRequest = remember(context, logo, isBish) {
                         ImageRequest.Builder(context)
                             .data(logo)
-                            .memoryCacheKey(logo)
+                            .apply {
+                                if (isBish) transformations(TrimTransparentTransformation) else memoryCacheKey(logo)
+                            }
                             .crossfade(true)
                             .build()
                     }
@@ -195,7 +209,7 @@ private fun PauseMetadataView(
                     Text(
                         text = title,
                         modifier = Modifier.align(title.contentTextDirection().toAbsoluteAlignment()),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = if (isBish) bishText(44.sp, tracking = -0.035f, lineHeight = 46.sp) else MaterialTheme.typography.headlineLarge,
                         color = Color.White,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -205,14 +219,31 @@ private fun PauseMetadataView(
                 Text(
                     text = title,
                     modifier = Modifier.align(title.contentTextDirection().toAbsoluteAlignment()),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = if (isBish) bishText(44.sp, tracking = -0.035f, lineHeight = 46.sp) else MaterialTheme.typography.headlineLarge,
                     color = Color.White,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            if (!year.isNullOrBlank()) {
+            if (isBish) {
+                Row(
+                    modifier = Modifier.padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (type in listOf("series", "tv") && season != null && episode != null) {
+                        BishTag(
+                            text = "S$season E$episode",
+                            background = BishPalette.purple,
+                            color = BishPalette.white,
+                            tilted = true
+                        )
+                    }
+                    year?.takeIf { it.isNotBlank() }?.let {
+                        BishTag(text = it, background = BishPalette.lime, color = BishPalette.ink)
+                    }
+                }
+            } else if (!year.isNullOrBlank()) {
                 val episodeLabel = if (type in listOf("series", "tv") && season != null && episode != null) {
                     " • " + stringResource(R.string.season_episode_format, season, episode)
                 } else {
@@ -284,18 +315,26 @@ private fun CastChip(
     member: MetaCastMember,
     onClick: () -> Unit
 ) {
+    val isBish = isBishTheme()
+    var focused by remember { mutableStateOf(false) }
     Card(
         onClick = onClick,
+        modifier = Modifier.onFocusChanged { focused = it.isFocused },
+        border = if (isBish) {
+            CardDefaults.border(border = Border.None, focusedBorder = Border.None, pressedBorder = Border.None)
+        } else {
+            CardDefaults.border()
+        },
         colors = CardDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.1f),
-            focusedContainerColor = Color.White.copy(alpha = 0.18f)
+            containerColor = if (isBish) BishInk.card else Color.White.copy(alpha = 0.1f),
+            focusedContainerColor = if (isBish) BishPalette.yellow else Color.White.copy(alpha = 0.18f)
         ),
-        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md))
+        shape = CardDefaults.shape(shape = if (isBish) CircleShape else RoundedCornerShape(NuvioTheme.radii.md))
     ) {
         Text(
             text = member.name,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White,
+            style = if (isBish) bishText(12.sp, FontWeight.Bold) else MaterialTheme.typography.bodyMedium,
+            color = if (isBish && focused) BishPalette.ink else Color.White,
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

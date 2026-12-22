@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
@@ -107,12 +108,16 @@ import com.nuvio.tv.ui.components.StreamsSkeletonList
 import com.nuvio.tv.ui.screens.player.LoadingOverlay
 import com.nuvio.tv.ui.screens.player.AddonFilterChips
 import com.nuvio.tv.ui.screens.player.focusChip
+import com.nuvio.tv.ui.components.bish.BishStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.navigation.sourceSelectionRestoreTarget
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay as coroutineDelay
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch as coroutineLaunch
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -186,8 +191,40 @@ fun StreamScreen(
         }
     }
 
-    val streamHazeState = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) HazeState() else null
+    val isBish = isBishTheme()
+    var bishFilter by rememberSaveable { mutableStateOf(BishStreamFilter.ALL) }
+    val bishMatches = remember(uiState.filteredStreams, bishFilter, isBish) {
+        if (!isBish || bishFilter == BishStreamFilter.ALL) {
+            emptyList()
+        } else {
+            uiState.filteredStreams.filter { bishFilter.matches(BishStreamFacts.of(it)) }
+        }
+    }
+    // An addon with nothing in the chosen quality shows its whole list instead of an empty one.
+    val activeBishFilter = if (bishMatches.isEmpty()) BishStreamFilter.ALL else bishFilter
+    val displayedStreams = if (activeBishFilter == BishStreamFilter.ALL) uiState.filteredStreams else bishMatches
+    val bishFilters = remember { mutableStateOf(listOf(BishStreamFilter.ALL)) }
+    if (isBish) {
+        // Read release info off the main thread; the rows and filters then hit the cache.
+        LaunchedEffect(uiState.filteredStreams) {
+            val streams = uiState.filteredStreams
+            bishFilters.value = withContext(Dispatchers.Default) {
+                val facts = streams.map { BishStreamFacts.of(it) }
+                BishStreamFilter.entries.filter { filter ->
+                    filter == BishStreamFilter.ALL || facts.any(filter::matches)
+                }
+            }
+        }
+        // The list loads in pages; a filter has to look at all of them.
+        LaunchedEffect(bishFilter, uiState.filteredStreams.size) {
+            if (bishFilter != BishStreamFilter.ALL) viewModel.expandFilteredStreamsIfNeeded()
+        }
+    }
+    val bishFilterRequesters = remember { BishStreamFilter.entries.associateWith { FocusRequester() } }
+    val bishListRequester = remember { FocusRequester() }
+
+    val streamHazeState = remember(isBish) {
+        if (isBish) null else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) HazeState() else null
     }
 
     LaunchedEffect(restoreSourceSelection) {
@@ -441,7 +478,9 @@ fun StreamScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         // Full screen backdrop
-        StreamBackdrop(
+        if (isBish) {
+            Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background))
+        } else StreamBackdrop(
             backdrop = uiState.backdrop ?: uiState.poster,
             isLoading = uiState.isLoading,
             modifier = if (streamHazeState != null && uiState.autoPlayDecided && !showOverlay) {
@@ -475,12 +514,28 @@ fun StreamScreen(
                 modifier = Modifier.fillMaxSize()
             )
         } else {
+            if (isBish) {
+                BishStripe()
+                BishWordmark(modifier = Modifier.padding(start = NuvioTheme.spacing.xxxl, top = 22.dp))
+            }
             // Content overlay
             Row(
                 modifier = Modifier.fillMaxSize()
             ) {
                 // Left side - Title/Logo (centered vertically)
-                LeftContentSection(
+                if (isBish) {
+                    BishStreamAside(
+                        state = uiState,
+                        filters = bishFilters.value,
+                        selectedFilter = activeBishFilter,
+                        filterFocusRequesters = bishFilterRequesters,
+                        onFilterSelected = { bishFilter = it },
+                        onMoveToList = { runCatching { bishListRequester.requestFocus() } },
+                        modifier = Modifier
+                            .padding(start = NuvioTheme.spacing.xxxl, top = 66.dp, end = 30.dp)
+                            .width(264.dp)
+                    )
+                } else LeftContentSection(
                     title = uiState.title,
                     logo = uiState.logo,
                     isEpisode = uiState.isEpisode,
@@ -500,7 +555,7 @@ fun StreamScreen(
                     isLoading = uiState.isLoading,
                     resumeText = resumeText,
                     error = uiState.error,
-                    streams = uiState.filteredStreams,
+                    streams = displayedStreams,
                     availableAddons = uiState.availableAddons,
                     sourceChips = uiState.sourceChips,
                     selectedAddonFilter = uiState.selectedAddonFilter,
@@ -527,7 +582,7 @@ fun StreamScreen(
                         }
                     },
                     onStreamSelected = { stream ->
-                        val currentIndex = uiState.filteredStreams.indexOfFirst {
+                        val currentIndex = displayedStreams.indexOfFirst {
                             it.url == stream.url &&
                                 it.infoHash == stream.infoHash &&
                                 it.ytId == stream.ytId &&
@@ -561,8 +616,15 @@ fun StreamScreen(
                     onRetry = { viewModel.onEvent(StreamScreenEvent.OnRetry) },
                     onExpandStreams = { viewModel.expandFilteredStreamsIfNeeded() },
                     hazeState = streamHazeState,
+                    bishFilter = activeBishFilter,
+                    listFocusRequester = bishListRequester,
+                    onListStartKey = if (isBish && bishFilters.value.size > 1) {
+                        { runCatching { bishFilterRequesters.getValue(activeBishFilter).requestFocus() } }
+                    } else {
+                        null
+                    },
                     modifier = Modifier
-                        .weight(0.6f)
+                        .weight(if (isBish) 1f else 0.6f)
                         .fillMaxHeight()
                 )
             }
@@ -831,8 +893,12 @@ private fun RightStreamSection(
     onRetry: () -> Unit,
     onExpandStreams: () -> Unit = {},
     hazeState: HazeState?,
+    bishFilter: BishStreamFilter = BishStreamFilter.ALL,
+    listFocusRequester: FocusRequester? = null,
+    onListStartKey: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val isBish = isBishTheme()
     val isRtl = isRtlLayout()
     var enter by remember { mutableStateOf(false) }
     var firstStreamFocusRequestId by remember { mutableStateOf(0) }
@@ -921,8 +987,12 @@ private fun RightStreamSection(
     }
 
     Column(
-        modifier = modifier
-            .padding(top = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.xxxl)
+        modifier = if (isBish) {
+            modifier.padding(top = 60.dp, end = 40.dp)
+        } else {
+            modifier
+                .padding(top = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.xxxl)
+        }
     ) {
         androidx.compose.animation.AnimatedVisibility(
             visible = enter,
@@ -935,7 +1005,7 @@ private fun RightStreamSection(
         ) {
             // Content area – resume pill, addon chips and streams all inside one card
             Column(
-                modifier = Modifier
+                modifier = if (isBish) Modifier.fillMaxSize() else Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(NuvioTheme.radii.xl))
                     .then(
@@ -958,7 +1028,10 @@ private fun RightStreamSection(
                     )
                     .padding(NuvioTheme.spacing.lg)
             ) {
-                resumeText?.let { text ->
+                if (isBish) {
+                    BishSourceHeader(resumeText = resumeText, modifier = Modifier.padding(horizontal = 8.dp))
+                }
+                resumeText?.takeUnless { isBish }?.let { text ->
                     Box(
                         modifier = Modifier
                             .padding(bottom = NuvioTheme.spacing.sm)
@@ -978,7 +1051,13 @@ private fun RightStreamSection(
                 }
 
                 // Addon filter chips
-                Box(modifier = Modifier.height(NuvioTheme.spacing.huge)) {
+                Box(
+                    modifier = if (isBish) {
+                        Modifier.padding(start = 2.dp, top = 4.dp).height(54.dp)
+                    } else {
+                        Modifier.height(NuvioTheme.spacing.huge)
+                    }
+                ) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = sourceChips.isNotEmpty() || (!isLoading && availableAddons.isNotEmpty()),
                         enter = fadeIn(animationSpec = tween(300)),
@@ -1048,7 +1127,15 @@ private fun RightStreamSection(
                                 },
                                 onFocusedStreamKeyChanged = { focusedStreamKeyInList = it },
                                 onFocusChanged = { listHasFocus = it },
-                                onExpandStreams = onExpandStreams
+                                onExpandStreams = onExpandStreams,
+                                bishFilter = bishFilter,
+                                listFocusRequester = listFocusRequester,
+                                onListStartKey = onListStartKey?.let { move ->
+                                    {
+                                        userMovedFromFirstResult = true
+                                        move()
+                                    }
+                                }
                             )
                         }
                     }
@@ -1169,8 +1256,13 @@ private fun StreamsList(
     onUserNavigatedFromFirstResult: () -> Unit = {},
     onFocusedStreamKeyChanged: (String?) -> Unit = {},
     onFocusChanged: (Boolean) -> Unit = {},
-    onExpandStreams: () -> Unit = {}
+    onExpandStreams: () -> Unit = {},
+    bishFilter: BishStreamFilter = BishStreamFilter.ALL,
+    listFocusRequester: FocusRequester? = null,
+    /** bishPLAY: moving off the start of the list goes to the quality filters, not the previous addon. */
+    onListStartKey: (() -> Unit)? = null
 ) {
+    val isBish = isBishTheme()
     val isRtl = isRtlLayout()
     val lastKeyRepeatDispatchRef = remember { java.util.concurrent.atomic.AtomicLong(0L) }
     val restoreFocusRequester = remember { FocusRequester() }
@@ -1219,7 +1311,7 @@ private fun StreamsList(
     }
 
     // Reset scroll position to the top when the addon filter changes (#2538).
-    LaunchedEffect(selectedAddonFilter) {
+    LaunchedEffect(selectedAddonFilter, bishFilter) {
         streamListState.scrollToItem(0)
     }
 
@@ -1281,6 +1373,7 @@ private fun StreamsList(
         state = streamListState,
         modifier = Modifier
             .fillMaxSize()
+            .then(if (isBish && listFocusRequester != null) Modifier.focusRequester(listFocusRequester).focusRestorer() else Modifier)
             .onFocusChanged { onFocusChanged(it.hasFocus) }
             .onKeyEvent { event ->
                 if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onKeyEvent false
@@ -1293,6 +1386,15 @@ private fun StreamsList(
                 }
                 if (event.key == Key.DirectionDown) {
                     onUserNavigatedFromFirstResult()
+                }
+                if (isBish) {
+                    val startKey = if (isRtl) Key.DirectionRight else Key.DirectionLeft
+                    val endKey = if (isRtl) Key.DirectionLeft else Key.DirectionRight
+                    return@onKeyEvent when (event.key) {
+                        startKey -> { onListStartKey?.invoke(); true }
+                        endKey -> true
+                        else -> false
+                    }
                 }
                 if (orderedAddonNames.isEmpty()) return@onKeyEvent false
                 val allOptions = listOf<String?>(null) + orderedAddonNames
@@ -1317,7 +1419,7 @@ private fun StreamsList(
                     else -> false
                 }
             },
-        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(if (isBish) 1.dp else NuvioTheme.spacing.md),
         contentPadding = PaddingValues(start = NuvioTheme.spacing.sm, end = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.xxl)
     ) {
         sharedStream?.let { shared ->
@@ -1421,6 +1523,18 @@ private fun StreamCard(
     outlined: Boolean = false,
     label: String? = null
 ) {
+    if (isBishTheme()) {
+        BishStreamRow(
+            stream = stream,
+            showFileSize = showFileSizeBadges,
+            onClick = onClick,
+            focusRequester = focusRequester,
+            onFocusChanged = onFocusChanged,
+            onUpKey = onUpKey,
+            label = label
+        )
+        return
+    }
     val context = LocalContext.current
     val density = LocalDensity.current
     val unknownStreamLabel = stringResource(R.string.stream_unknown)
