@@ -25,5 +25,5 @@ while IFS= read -r line <&3 || [ -n "$line" ]; do
     shot) n=$((n+1)); f=$(printf "shots/%02d_%s.png" "$n" "$1"); adb exec-out screencap -p > "$f"; echo "$f $(stat -c%s "$f")" ;;
   esac
 done 3< "$STEPS"
-adb logcat -d -v time | grep -E "E AndroidRuntime|E/AndroidRuntime|FATAL|ANR in|I/System.out|HeroBadge" | cut -c1-400 | tail -200 > shots/logcat.txt
+adb logcat -d -v time | grep -E "E AndroidRuntime|E/AndroidRuntime|FATAL|ANR in|I/System.out|HeroBadge|TraktHttp|TraktAuth" | cut -c1-400 | tail -200 > shots/logcat.txt
 exit 0

@@ -139,6 +139,13 @@ fun AboutSettingsContent(
                                 textAlign = TextAlign.Center
                             )
 
+                            Text(
+                                text = stringResource(R.string.bish_trakt_notice),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NuvioTheme.colors.TextTertiary,
+                                textAlign = TextAlign.Center
+                            )
+
                             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
 
                             if (AppFeaturePolicy.inAppUpdatesEnabled) {
