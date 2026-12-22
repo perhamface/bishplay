@@ -1440,12 +1440,15 @@ fun PlayerScreen(
             )
         }
 
+        // Skip and next-episode buttons sit above whichever bar is showing.
+        val cornerButtonBottom = when {
+            uiState.showControls -> if (isBish) BishPlayerBandClearance else 122.dp
+            isBish && seekOverlayVisible ->
+                bishSeekBandClearance(hasChapterLine = uiState.showChapterTitle && uiState.chapters.isNotEmpty())
+            else -> 30.dp
+        }
         val skipButtonBottomPaddingState = animateDpAsState(
-            targetValue = when {
-                !uiState.showControls -> 30.dp
-                isBish -> BishPlayerBandClearance
-                else -> 122.dp
-            },
+            targetValue = cornerButtonBottom,
             animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast),
             label = "skipButtonBottomPadding"
         )
@@ -1514,11 +1517,7 @@ fun PlayerScreen(
                 .align(Alignment.BottomEnd)
                 .padding(
                     end = if (isBish) 40.dp else 26.dp,
-                    bottom = when {
-                        !uiState.showControls -> 30.dp
-                        isBish -> BishPlayerBandClearance
-                        else -> 122.dp
-                    }
+                    bottom = cornerButtonBottom
                 )
                 .zIndex(2.1f)
                 .then(playerControlsDim)

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.Icon
@@ -319,6 +320,11 @@ private fun CastChip(
     Card(
         onClick = onClick,
         modifier = Modifier.onFocusChanged { focused = it.isFocused },
+        border = if (isBish) {
+            CardDefaults.border(border = Border.None, focusedBorder = Border.None, pressedBorder = Border.None)
+        } else {
+            CardDefaults.border()
+        },
         colors = CardDefaults.colors(
             containerColor = if (isBish) BishInk.card else Color.White.copy(alpha = 0.1f),
             focusedContainerColor = if (isBish) BishPalette.yellow else Color.White.copy(alpha = 0.18f)

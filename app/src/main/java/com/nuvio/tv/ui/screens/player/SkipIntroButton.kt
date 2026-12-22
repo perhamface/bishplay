@@ -54,6 +54,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.Icon
@@ -175,6 +176,11 @@ fun SkipIntroButton(
         Card(
             onClick = onSkip,
             scale = if (isBish) CardDefaults.scale(focusedScale = 1f) else CardDefaults.scale(),
+            border = if (isBish) {
+                CardDefaults.border(border = Border.None, focusedBorder = Border.None, pressedBorder = Border.None)
+            } else {
+                CardDefaults.border()
+            },
             modifier = Modifier
                 .then(if (isBish) Modifier.bishFocus(isFocused, cornerRadius = 12.dp, ringColor = BishPalette.white) else Modifier)
                 .graphicsLayer {

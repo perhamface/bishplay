@@ -101,6 +101,9 @@ import java.util.Locale
 /** Space the bishPLAY control band takes at the bottom; buttons above it sit clear of this. */
 internal val BishPlayerBandClearance: Dp = 146.dp
 
+/** The same for the slimmer band shown while skipping with the controls hidden. */
+internal fun bishSeekBandClearance(hasChapterLine: Boolean): Dp = if (hasChapterLine) 106.dp else 84.dp
+
 private val BandColor = BishPalette.ink.copy(alpha = 0.9f)
 private val SideMargin = 40.dp
 private const val FORWARD_MS = 30_000L

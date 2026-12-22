@@ -122,7 +122,7 @@ fun PostPlayOverlay(
                 containerColor = if (isBish) BishPalette.white else Color(0xE3191919),
                 focusedContainerColor = if (isBish) BishPalette.white else Color(0xE3191919),
             ),
-            border = if (isBish) CardDefaults.border(border = Border.None, focusedBorder = Border.None) else CardDefaults.border(
+            border = if (isBish) CardDefaults.border(border = Border.None, focusedBorder = Border.None, pressedBorder = Border.None) else CardDefaults.border(
                 border = Border(
                     border = BorderStroke(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.16f)),
                     shape = RoundedCornerShape(14.dp),
