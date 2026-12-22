@@ -1645,7 +1645,7 @@
     <string name="trakt_code_expires">Code expires in %1$s</string>
     <string name="trakt_token_refreshes">Trakt access token refreshes in %1$s</string>
     <string name="trakt_login_instruction">Press Login to start Trakt device authentication. A QR code will appear here.</string>
-    <string name="trakt_missing_credentials">Missing TRAKT_CLIENT_ID / TRAKT_CLIENT_SECRET in local.properties.</string>
+    <string name="trakt_missing_credentials">This build has no Trakt Client ID.</string>
     <string name="trakt_watch_progress_title">Watch Progress</string>
     <string name="trakt_watch_progress_subtitle">Choose which progress source powers resume and continue watching</string>
     <string name="trakt_watch_progress_dialog_title">Watch Progress</string>
@@ -3683,6 +3683,7 @@
     <string name="bish_audio_with" translatable="false">AUDIO · %1$s</string>
     <string name="bish_source_with" translatable="false">SOURCE · %1$s</string>
     <string name="bish_episodes" translatable="false">EPISODES</string>
+    <string name="bish_trakt_notice" translatable="false">bishPLAY uses Trakt but is not endorsed or certified by Trakt</string>
     <string name="bish_your" translatable="false">YOUR</string>
     <string name="bish_settings_word" translatable="false">SETTINGS</string>
     <string name="bish_addons_word" translatable="false">ADDONS</string>

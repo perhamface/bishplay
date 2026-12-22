@@ -42,6 +42,8 @@ jobs:
           {
             echo "NUVIO_SUPABASE_URL=https://bishplay.invalid"
             echo "NUVIO_SUPABASE_ANON_KEY=disabled"
+            # Public identifier of the bishPLAY app on Trakt, not a secret.
+            echo "TRAKT_CLIENT_ID=fVG-M7FWBZKNjlRPdySSv2Dx8SAi6uoywN_mtqjSEfE"
           } > local.properties
           touch local.dev.properties
 

@@ -120,7 +120,6 @@ internal fun TraktAccountDialog(
             suppressFirstKeyUp = false
         ) {
             val displayUrl = state.verificationUrl ?: TRAKT_ACTIVATION_URL
-            val qrUrl = state.deviceUserCode?.let { "$TRAKT_ACTIVATION_URL/$it" } ?: displayUrl
             TrackingDeviceAuthContent(
                 providerName = stringResource(R.string.trakt_name),
                 logo = logo,
@@ -129,7 +128,7 @@ internal fun TraktAccountDialog(
                 instruction = stringResource(R.string.trakt_awaiting_instruction),
                 userCode = state.deviceUserCode,
                 displayUrl = displayUrl,
-                qrUrl = qrUrl,
+                qrUrl = displayUrl,
                 expiresAtEpochMs = state.deviceCodeExpiresAtMillis,
                 isLoading = state.isLoading,
                 isPolling = state.isPolling,
@@ -983,7 +982,7 @@ internal fun SimklRewatchUpgradeDialog(onDismiss: () -> Unit) {
 }
 
 private const val SIMKL_VIP_URL = "https://simkl.com/vip/"
-private const val TRAKT_ACTIVATION_URL = "https://trakt.tv/activate"
+private const val TRAKT_ACTIVATION_URL = "https://auth.trakt.tv/activate"
 private const val SIMKL_WEBSITE_URL = "https://simkl.com"
 private const val SIMKL_SYNC_GUIDE_URL = "https://api.simkl.org/guides/sync"
 private val TrackingBrandButtonContent = Color(0xFF171717)
