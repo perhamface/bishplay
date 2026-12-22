@@ -9,7 +9,7 @@ adb shell wm size; adb shell wm density
 adb install -r -g "$APK"
 adb logcat -c
 n=0
-while IFS= read -r line || [ -n "$line" ]; do
+while IFS= read -r line <&3 || [ -n "$line" ]; do
   line="${line%%#*}"; set -- $line; [ $# -eq 0 ] && continue
   cmd="$1"; shift
   case "$cmd" in
@@ -22,6 +22,6 @@ while IFS= read -r line || [ -n "$line" ]; do
     shell) adb shell "$*" ;;
     shot) n=$((n+1)); f=$(printf "shots/%02d_%s.png" "$n" "$1"); adb exec-out screencap -p > "$f"; echo "$f $(stat -c%s "$f")" ;;
   esac
-done < "$STEPS"
-adb logcat -d -v time | grep -iE "AndroidRuntime|FATAL|com.bish.play" | tail -300 > shots/logcat.txt
+done 3< "$STEPS"
+adb logcat -d -v time | grep -E "E AndroidRuntime|E/AndroidRuntime|FATAL|ANR in|I/System.out|HeroBadge" | cut -c1-400 | tail -200 > shots/logcat.txt
 exit 0
