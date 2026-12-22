@@ -6,86 +6,55 @@ open stremio://10.0.2.2:7000/manifest.json
 sleep 6
 key DPAD_CENTER
 sleep 8
-key DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP DPAD_UP
-sleep 1
-shot addons_top
-key DPAD_DOWN DPAD_DOWN
-sleep 1
-shot addons_entry
-key DPAD_DOWN DPAD_DOWN DPAD_RIGHT
-sleep 1
-key DPAD_CENTER
-sleep 2
-shot addons_remove
-key BACK
-sleep 2
 key BACK
 sleep 4
 key DPAD_LEFT
 sleep 1
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
-shot sidebar
 key DPAD_CENTER
 sleep 5
-shot settings
-key DPAD_DOWN DPAD_DOWN
-sleep 2
-shot rail_down2
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
 key DPAD_RIGHT
 sleep 2
 shot appearance
+key DPAD_RIGHT
+sleep 1
+shot theme_on_selected
+key BACK
+sleep 1
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
-shot appearance_down
-key BACK
-sleep 1
-key DPAD_DOWN
-sleep 1
 key DPAD_RIGHT
 sleep 2
-shot layout
-key DPAD_DOWN DPAD_DOWN
-sleep 1
-shot layout_down
-key BACK
-sleep 1
-key DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-shot discovery
-key BACK
-sleep 1
-key DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-shot playback
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
-shot playback_down
+shot playback_low
+key DPAD_CENTER
+sleep 2
+shot choice
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+shot choice_down
 key BACK
 sleep 1
-key DPAD_DOWN
+key BACK
+sleep 1
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
 key DPAD_RIGHT
 sleep 2
-shot integration
-key BACK
-sleep 1
-key DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
+key DPAD_CENTER
 sleep 2
-shot tracking
-key BACK
-sleep 1
-key DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
+shot confirm
+key DPAD_CENTER
+sleep 2
 sleep 2
 shot advanced
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot advanced_down
 key BACK
 sleep 1
 key DPAD_DOWN
@@ -93,18 +62,54 @@ sleep 1
 key DPAD_RIGHT
 sleep 2
 shot about
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot about_down
 key BACK
 sleep 1
-key DPAD_UP
+key DPAD_UP DPAD_UP DPAD_UP DPAD_UP
 sleep 1
 key DPAD_RIGHT
-sleep 1
+sleep 2
+shot playback_adv
 key DPAD_CENTER
 sleep 2
-shot dialog
+shot playback_adv_open
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot playback_adv_down
+key BACK
+sleep 1
+shot where
 key DPAD_DOWN
 sleep 1
-shot dialog_down
+key DPAD_RIGHT
+sleep 2
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+shot integrations_adv
+key DPAD_CENTER
+sleep 2
+shot integration_page
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+shot integration_page_down
+key BACK
+sleep 1
+key BACK
+sleep 1
+shot where2
+key DPAD_UP DPAD_UP DPAD_UP
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot layout_or_discovery
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot layout_down
+key DPAD_CENTER
+sleep 2
+shot layout_ok
 open nuvio://series/tt0903747
 sleep 14
 key DPAD_CENTER
@@ -113,49 +118,9 @@ key DPAD_CENTER
 sleep 14
 key DPAD_CENTER
 sleep 1
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
-sleep 3
-shot subs
-key DPAD_DOWN
-sleep 1
-key DPAD_CENTER
-sleep 2
-shot subs_options
-key DPAD_CENTER
-sleep 2
-key DPAD_RIGHT
-sleep 2
-shot subs_style
-key DPAD_DOWN DPAD_DOWN
-sleep 1
-shot subs_style_down
-key BACK
-sleep 2
-key DPAD_CENTER
-sleep 1
 key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
 sleep 3
 shot audio
 key DPAD_RIGHT
 sleep 1
 shot audio_controls
-key BACK
-sleep 2
-key DPAD_CENTER
-sleep 1
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
-sleep 4
-shot sources
-key BACK
-sleep 2
-key DPAD_CENTER
-sleep 1
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
-sleep 4
-shot episodes
-key DPAD_DOWN
-sleep 1
-shot episodes_down
-key DPAD_UP DPAD_UP DPAD_UP
-sleep 2
-shot episodes_seasons

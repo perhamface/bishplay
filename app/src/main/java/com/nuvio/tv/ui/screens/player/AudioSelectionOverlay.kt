@@ -862,7 +862,7 @@ private fun StepCard(
         colors = CardDefaults.colors(
             containerColor = when {
                 !enabled -> Color.White.copy(alpha = 0.06f)
-                isBishTheme() -> NuvioTheme.colors.BackgroundCard
+                isBishTheme() -> Color.White.copy(alpha = 0.16f)
                 else -> Color.Transparent
             },
             focusedContainerColor = if (enabled) Color.Transparent else Color.White.copy(alpha = 0.06f)

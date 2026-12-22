@@ -450,6 +450,7 @@ private fun ThemeSwatchChip(
             containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
+        bishSelected = isSelected,
         border = CardDefaults.border(
             border = Border.None,
             focusedBorder = Border(
