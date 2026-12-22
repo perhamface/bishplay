@@ -34,8 +34,10 @@ jobs:
           find app/build/outputs/apk -name '*.apk' | xargs ls -la
           cp "$(find app/build/outputs/apk -name '*x86*.apk' | head -1)" app.apk
       - name: Test clip and addon
+        timeout-minutes: 6
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick ffmpeg >/dev/null
+          timeout 180 pip install -q --break-system-packages imageio-ffmpeg pillow
+          sudo ln -sf "$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
           printf '1\n00:00:01,000 --> 00:09:50,000\nSample subtitle line for checking the layout\n' > s.srt
           printf ';FFMETADATA1\n[CHAPTER]\nTIMEBASE=1/1\nSTART=0\nEND=40\ntitle=Cold open\n[CHAPTER]\nTIMEBASE=1/1\nSTART=40\nEND=130\ntitle=Intro\n[CHAPTER]\nTIMEBASE=1/1\nSTART=130\nEND=520\ntitle=Part one\n[CHAPTER]\nTIMEBASE=1/1\nSTART=520\nEND=600\ntitle=Credits\n' > ch.txt
           ffmpeg -hide_banner -loglevel error -f lavfi -i "gradients=s=1280x720:r=15:d=600:c0=0x1FB5AB:c1=0x8459A3:c2=0xDE4C87:c3=0x203040:speed=0.01" -f lavfi -i "sine=f=220:d=600" -i s.srt -i ch.txt -map_metadata 3 -map_chapters 3 -map 0 -map 1 -map 1 -map 2 -c:v libx264 -preset ultrafast -crf 32 -pix_fmt yuv420p -c:a aac -b:a 64k -c:s srt -metadata:s:a:0 language=eng -metadata:s:a:1 language=fra -metadata:s:s:0 language=eng clip.mkv
@@ -66,7 +68,7 @@ jobs:
           mkdir -p /tmp/out && cp -r shots /tmp/out/ || exit 0
           tail -60 addon.log > /tmp/out/shots/addon.txt || true
           cd /tmp/out
-          for f in shots/*.png; do convert "$f" -quality 88 "${f%.png}.jpg" && rm "$f"; done
+          python3 -c "import glob,os; from PIL import Image; [(Image.open(f).convert('RGB').save(f[:-3]+'jpg',quality=88), os.remove(f)) for f in glob.glob('shots/*.png')]"
           git init -q -b bish-shots .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
