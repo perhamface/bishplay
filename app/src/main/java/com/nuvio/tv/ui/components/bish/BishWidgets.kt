@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components.bish
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -216,9 +218,17 @@ internal fun BishAwareButton(
     }
     var focused by remember { mutableStateOf(false) }
     val filled = focused && enabled
+    val stretch = remember { ButtonStretch() }
     Button(
         onClick = onClick,
-        modifier = modifier.buttonFocus(filled).onFocusChanged { focused = it.isFocused },
+        modifier = modifier
+            .layout { measurable, constraints ->
+                stretch.fixedWidth = constraints.hasFixedWidth
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            }
+            .buttonFocus(filled)
+            .onFocusChanged { focused = it.isFocused },
         onLongClick = onLongClick,
         enabled = enabled,
         scale = ButtonDefaults.scale(focusedScale = 1f, pressedScale = 0.98f),
@@ -231,8 +241,25 @@ internal fun BishAwareButton(
         },
         contentPadding = contentPadding
     ) {
-        BishFocusedContent(filled) { content() }
+        Row(
+            modifier = Modifier.layout { measurable, constraints ->
+                val filling = stretch.fixedWidth && constraints.hasBoundedWidth
+                val placeable = measurable.measure(
+                    if (filling) constraints.copy(minWidth = constraints.maxWidth) else constraints
+                )
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            },
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BishFocusedContent(filled) { content() }
+        }
     }
+}
+
+/** Whether a button was given a set width. Its own surface drops that, which leaves the label at one side. */
+private class ButtonStretch {
+    var fixedWidth = false
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)

@@ -3529,6 +3529,9 @@ private fun MetaDetailsContent(
         }
         }
 
+        // Again on top of the list, so scrolled text passes under the stripe rather than over it.
+        if (isBish && !isTrailerPlaying) BishStripe()
+
         seasonOptionsDialogSeason?.let { season ->
             val hasPreviousSeasons = remember(season, seasons) {
                 seasons.any { it != 0 && it < season }

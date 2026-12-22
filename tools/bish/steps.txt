@@ -18,30 +18,9 @@ key DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
 key DPAD_RIGHT
 sleep 2
-shot appearance
-key DPAD_RIGHT
-sleep 1
-shot theme_on_selected
 key BACK
 sleep 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot playback_low
-key DPAD_CENTER
-sleep 2
-shot choice
-key DPAD_DOWN DPAD_DOWN
-sleep 1
-shot choice_down
-key BACK
-sleep 1
-key BACK
-sleep 1
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
 key DPAD_RIGHT
 sleep 2
@@ -51,10 +30,11 @@ shot confirm
 key DPAD_CENTER
 sleep 2
 sleep 2
-shot advanced
+key DPAD_RIGHT
+sleep 2
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
-shot advanced_down
+shot advanced
 key BACK
 sleep 1
 key DPAD_DOWN
@@ -74,44 +54,21 @@ sleep 2
 shot playback_adv
 key DPAD_CENTER
 sleep 2
-shot playback_adv_open
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+shot playback_open
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
 sleep 1
-shot playback_adv_down
+shot playback_down
 key BACK
 sleep 1
 shot where
-key DPAD_DOWN
-sleep 1
-key DPAD_RIGHT
-sleep 2
-key DPAD_DOWN DPAD_DOWN
-sleep 1
-shot integrations_adv
-key DPAD_CENTER
-sleep 2
-shot integration_page
-key DPAD_DOWN DPAD_DOWN
-sleep 1
-shot integration_page_down
-key BACK
-sleep 1
-key BACK
-sleep 1
-shot where2
-key DPAD_UP DPAD_UP DPAD_UP
-sleep 1
-key DPAD_RIGHT
-sleep 2
-shot layout_or_discovery
-key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
-sleep 1
-shot layout_down
-key DPAD_CENTER
-sleep 2
-shot layout_ok
 open nuvio://series/tt0903747
 sleep 14
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot details_scrolled
+key DPAD_UP DPAD_UP DPAD_UP
+sleep 1
+sleep 1
 key DPAD_CENTER
 sleep 10
 key DPAD_CENTER
@@ -124,3 +81,33 @@ shot audio
 key DPAD_RIGHT
 sleep 1
 shot audio_controls
+key BACK
+sleep 2
+key BACK
+sleep 3
+key BACK
+sleep 3
+key BACK
+sleep 3
+shot home
+key DPAD_LEFT
+sleep 1
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+key DPAD_CENTER
+sleep 2
+sleep 3
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot layout
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot layout_down
+key DPAD_CENTER
+sleep 2
+shot layout_open
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot layout_open_down
