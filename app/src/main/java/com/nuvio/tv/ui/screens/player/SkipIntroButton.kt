@@ -2,6 +2,12 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.bishFocus
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -155,6 +161,7 @@ fun SkipIntroButton(
         }
     }
 
+    val isBish = isBishTheme()
     AnimatedVisibility(
         visible = isVisible,
         enter = scaleIn(tween(300), initialScale = 0.8f),
@@ -167,7 +174,9 @@ fun SkipIntroButton(
         ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
         Card(
             onClick = onSkip,
+            scale = if (isBish) CardDefaults.scale(focusedScale = 1f) else CardDefaults.scale(),
             modifier = Modifier
+                .then(if (isBish) Modifier.bishFocus(isFocused, cornerRadius = 12.dp, ringColor = BishPalette.white) else Modifier)
                 .graphicsLayer {
                     alpha = contentAlpha
                     compositingStrategy = CompositingStrategy.ModulateAlpha
@@ -214,11 +223,12 @@ fun SkipIntroButton(
                     if (it.isFocused) onFocused?.invoke()
                 },
             colors = CardDefaults.colors(
-                containerColor = NuvioPrimitives.neutral875.copy(alpha = 0.85f),
-                focusedContainerColor = NuvioTheme.colors.Secondary
+                containerColor = if (isBish) BishPalette.ink.copy(alpha = 0.9f) else NuvioPrimitives.neutral875.copy(alpha = 0.85f),
+                focusedContainerColor = if (isBish) BishPalette.yellow else NuvioTheme.colors.Secondary
             ),
-            shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md))
+            shape = CardDefaults.shape(shape = RoundedCornerShape(if (isBish) 12.dp else NuvioTheme.radii.md))
         ) {
+            val focusedContent = if (isBish) BishPalette.ink else NuvioTheme.colors.OnSecondary
             androidx.compose.foundation.layout.Column(
                 modifier = Modifier.width(IntrinsicSize.Max)
             ) {
@@ -229,19 +239,26 @@ fun SkipIntroButton(
                     Icon(
                         imageVector = Icons.Default.SkipNext,
                         contentDescription = null,
-                        tint = if (isFocused) NuvioTheme.colors.OnSecondary else Color.White,
+                        tint = if (isFocused) focusedContent else Color.White,
                         modifier = Modifier.size(20.dp)
                     )
+                    val skipLabel = getSkipLabel(lastType, targetsPostCredits)
                     Text(
-                        text = getSkipLabel(lastType, targetsPostCredits),
-                        color = if (isFocused) NuvioTheme.colors.OnSecondary else Color.White,
-                        fontSize = 14.sp,
+                        text = if (isBish) skipLabel.uppercase(java.util.Locale.getDefault()) else skipLabel,
+                        color = if (isFocused) focusedContent else Color.White,
+                        fontSize = if (isBish) 12.sp else 14.sp,
+                        fontWeight = if (isBish) FontWeight.ExtraBold else null,
+                        letterSpacing = if (isBish) 0.1.em else TextUnit.Unspecified,
                         modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
                     )
                 }
                 val showProgressBar = !(controlsVisible || autoHidden || dismissed)
                 val trackColor = Color.White.copy(alpha = 0.15f)
-                val fillColor = NuvioPrimitives.neutral875.copy(alpha = 0.85f)
+                val fillColor = when {
+                    !isBish -> NuvioPrimitives.neutral875.copy(alpha = 0.85f)
+                    isFocused -> BishPalette.ink
+                    else -> BishPalette.pink
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

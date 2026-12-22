@@ -21,6 +21,22 @@ enum class BishStreamFilter(val label: String?) {
     }
 }
 
+private fun labelFor(resolution: Int): String? = when {
+    resolution >= 2160 -> "4K"
+    resolution >= 1440 -> "1440P"
+    resolution >= 1080 -> "1080P"
+    resolution >= 720 -> "720P"
+    resolution > 0 -> "SD"
+    else -> null
+}
+
+/** "4K", "1080P"... for the stream now playing, from its own name and description. */
+internal fun bishResolutionLabel(vararg texts: String?): String? = texts.asSequence()
+    .filterNotNull()
+    .map { StreamRankingFacts.parse(it.replace('\n', ' ')).resolution }
+    .firstOrNull { it > 0 }
+    ?.let(::labelFor)
+
 /** What a source row shows, read from the addon's own free-text name and description. */
 internal data class BishStreamFacts(
     val resolution: Int,
@@ -62,10 +78,7 @@ internal data class BishStreamFacts(
                 .map { StreamRankingFacts.parse(it).resolution }
                 .firstOrNull { it > 0 } ?: 0
             val label = when {
-                resolution >= 2160 -> "4K"
-                resolution >= 1440 -> "1440P"
-                resolution >= 1080 -> "1080P"
-                resolution >= 720 -> "720P"
+                resolution >= 720 -> labelFor(resolution)
                 resolution > 0 || facts.quality == StreamReleaseQuality.DVD -> "SD"
                 facts.quality == StreamReleaseQuality.CAM -> "CAM"
                 else -> null

@@ -22,6 +22,8 @@ jobs:
         run: |
           sed -i 's|include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")|include("x86")|; s|isUniversalApk = true|isUniversalApk = false|' app/build.gradle.kts
           sed -i 's|return "https://$rest"|return if (rest.startsWith("10.0.2.2")) "http://$rest" else "https://$rest"|' app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkParser.kt
+          python3 -c "import pathlib,re; p=pathlib.Path('app/build.gradle.kts'); s=p.read_text(); s=re.sub(r'(debug \{\s*signingConfig = signingConfigs.getByName\(\")release', r'\1debug', s, count=1); p.write_text(s)"
+          grep -n -A1 "^        debug {" app/build.gradle.kts
           for f in local.properties local.dev.properties; do printf 'NUVIO_SUPABASE_URL=https://bishplay.invalid\nNUVIO_SUPABASE_ANON_KEY=disabled\n' > $f; done
           python3 native/usenet/scripts/fetch_prebuilts.py
       - name: Compile
