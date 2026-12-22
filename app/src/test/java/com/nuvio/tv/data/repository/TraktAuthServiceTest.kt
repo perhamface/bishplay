@@ -5,6 +5,9 @@ import com.nuvio.tv.data.local.AuthSessionNoticeDataStore
 import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.data.local.TraktAuthState
 import com.nuvio.tv.data.remote.api.TraktApi
+import com.nuvio.tv.data.remote.dto.trakt.TraktDeviceTokenRequestDto
+import com.nuvio.tv.data.remote.dto.trakt.TraktRefreshTokenRequestDto
+import com.nuvio.tv.data.remote.dto.trakt.TraktRevokeRequestDto
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -65,6 +68,20 @@ class TraktAuthServiceTest {
         coVerify(exactly = 2) { traktApi.refreshToken(any()) }
         coVerify(exactly = 0) { authSessionNoticeDataStore.markTraktReconnectRequired() }
         coVerify(exactly = 0) { traktAuthDataStore.clearAuth() }
+    }
+
+    @Test
+    fun `sign-in requests leave the secret out when there is none`() {
+        val moshi = com.squareup.moshi.Moshi.Builder().build()
+
+        val token = moshi.adapter(TraktDeviceTokenRequestDto::class.java)
+            .toJson(TraktDeviceTokenRequestDto(code = "code", clientId = "id"))
+        val refresh = moshi.adapter(TraktRefreshTokenRequestDto::class.java)
+            .toJson(TraktRefreshTokenRequestDto(refreshToken = "refresh", clientId = "id", redirectUri = "uri"))
+        val revoke = moshi.adapter(TraktRevokeRequestDto::class.java)
+            .toJson(TraktRevokeRequestDto(token = "token", clientId = "id"))
+
+        listOf(token, refresh, revoke).forEach { assertFalse(it, it.contains("client_secret")) }
     }
 
     private fun authenticatedState(): TraktAuthState {

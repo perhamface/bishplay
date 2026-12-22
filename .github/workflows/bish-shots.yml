@@ -24,7 +24,7 @@ jobs:
           sed -i 's|return "https://$rest"|return if (rest.startsWith("10.0.2.2")) "http://$rest" else "https://$rest"|' app/src/main/java/com/nuvio/tv/core/deeplink/DeepLinkParser.kt
           python3 -c "import pathlib,re; p=pathlib.Path('app/build.gradle.kts'); s=p.read_text(); s=re.sub(r'(debug \{\s*signingConfig = signingConfigs.getByName\(\")release', r'\1debug', s, count=1); p.write_text(s)"
           grep -n -A1 "^        debug {" app/build.gradle.kts
-          for f in local.properties local.dev.properties; do printf 'NUVIO_SUPABASE_URL=https://bishplay.invalid\nNUVIO_SUPABASE_ANON_KEY=disabled\n' > $f; done
+          for f in local.properties local.dev.properties; do printf 'NUVIO_SUPABASE_URL=https://bishplay.invalid\nNUVIO_SUPABASE_ANON_KEY=disabled\nTRAKT_CLIENT_ID=fVG-M7FWBZKNjlRPdySSv2Dx8SAi6uoywN_mtqjSEfE\n' > $f; done
           python3 native/usenet/scripts/fetch_prebuilts.py
       - name: Compile
         run: ./gradlew :app:compileFullDebugKotlin --console=plain
@@ -74,3 +74,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "TV screenshots for ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" bish-shots
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: true }
+      - name: Trakt tests
+        run: |
+          for f in local.properties local.dev.properties; do printf 'NUVIO_SUPABASE_URL=https://bishplay.invalid\nNUVIO_SUPABASE_ANON_KEY=disabled\nTRAKT_CLIENT_ID=fVG-M7FWBZKNjlRPdySSv2Dx8SAi6uoywN_mtqjSEfE\n' > $f; done
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          ./gradlew :app:testFullDebugUnitTest --tests '*Trakt*' --console=plain
