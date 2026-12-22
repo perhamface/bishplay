@@ -23,7 +23,25 @@ data class ThemeColorPalette(
     val field: Color = NuvioPrimitives.neutral850,
     val menu: Color = NuvioPrimitives.neutral875,
     val modal: Color = NuvioPrimitives.neutral900,
-    val playerOverlay: Color = Color(0xCC000000)
+    val playerOverlay: Color = Color(0xCC000000),
+    /** The option in use, in a list where another one may have focus. */
+    val selected: Color = secondary,
+    val onSelected: Color = onSecondary,
+    val content: NuvioContentPalette = NuvioContentPalette()
+)
+
+/** Text, line and status colours that sit on top of a palette's surfaces. */
+data class NuvioContentPalette(
+    val primary: Color = NuvioPrimitives.neutral500,
+    val onPrimary: Color = NuvioPrimitives.white,
+    val textPrimary: Color = NuvioPrimitives.white,
+    val textSecondary: Color = NuvioPrimitives.neutral400,
+    val textTertiary: Color = NuvioPrimitives.neutral600,
+    val textDisabled: Color = NuvioPrimitives.neutral700,
+    val border: Color = NuvioPrimitives.neutral750,
+    val error: Color = NuvioPrimitives.error,
+    val warning: Color = NuvioPrimitives.warning,
+    val success: Color = NuvioPrimitives.success
 )
 
 object ThemeColors {

@@ -35,7 +35,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -758,7 +758,7 @@ internal fun SourceField(label: String, value: String, changed: (String) -> Unit
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = NuvioTheme.colors.TextSecondary)
         Card(onClick = { focus.requestFocus() }, modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.colors(containerColor = NuvioTheme.colors.Background,
+            colors = CardDefaults.colors(containerColor = settingsOptionCardColor(),
                 focusedContainerColor = NuvioTheme.colors.BackgroundElevated), scale = CardDefaults.scale(focusedScale = 1f)) {
             BasicTextField(value = value, onValueChange = changed, singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(12.dp).focusRequester(focus).testTag(label)

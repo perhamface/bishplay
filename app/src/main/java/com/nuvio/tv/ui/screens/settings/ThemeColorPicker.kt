@@ -43,7 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -99,6 +99,8 @@ internal fun ThemeColorPicker(
                             contentDescription = swatchDescription
                         },
                     shape = CardDefaults.shape(CircleShape),
+                    bishCorner = null,
+                    bishFill = false,
                     colors = CardDefaults.colors(
                         containerColor = Color(swatch or 0xFF000000.toInt()),
                         focusedContainerColor = Color(swatch or 0xFF000000.toInt())
@@ -178,7 +180,7 @@ private fun ColorChannelSlider(
                 }
             },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
         shape = CardDefaults.shape(shape),

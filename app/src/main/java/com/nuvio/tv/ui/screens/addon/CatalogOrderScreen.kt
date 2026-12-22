@@ -2,6 +2,10 @@
 
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -50,15 +54,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.components.bish.BishAwareButton as Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import androidx.tv.material3.Surface as PlainSurface
+import com.nuvio.tv.ui.components.bish.BishAwareSurface as Surface
 import androidx.tv.material3.SurfaceDefaults
-import androidx.tv.material3.Switch
+import com.nuvio.tv.ui.components.bish.BishAwareSwitch as Switch
 import androidx.tv.material3.SwitchDefaults
 import androidx.tv.material3.Text
 import com.nuvio.tv.ui.components.LoadingIndicator
@@ -93,7 +98,8 @@ fun CatalogOrderScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(NuvioTheme.colors.Background),
+            .background(NuvioTheme.colors.Background)
+            .bishTopStripe(isBishTheme()),
     ) {
         when {
             uiState.isLoading -> {
@@ -203,7 +209,7 @@ fun CatalogOrderScreen(
                 .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xl),
         ) {
             val visibleMessage = pinnedNoticeMessage ?: return@AnimatedVisibility
-            Surface(
+            PlainSurface(
                 shape = RoundedCornerShape(NuvioTheme.radii.md),
                 colors = SurfaceDefaults.colors(containerColor = NuvioTheme.colors.BackgroundElevated),
                 border = Border(
@@ -239,11 +245,19 @@ private fun CatalogOrderHeader(
     onToggleFollowAddons: (Boolean) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-    Text(
-        text = stringResource(R.string.catalog_order_title),
-        style = MaterialTheme.typography.headlineLarge,
-        color = NuvioTheme.colors.TextPrimary,
-    )
+    if (isBishTheme()) {
+        BishMenuHeading(
+            lead = stringResource(R.string.bish_your),
+            word = stringResource(R.string.bish_catalogs_word),
+            color = BishPalette.orange
+        )
+    } else {
+        Text(
+            text = stringResource(R.string.catalog_order_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = NuvioTheme.colors.TextPrimary,
+        )
+    }
     Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
     Text(
         text = stringResource(R.string.catalog_order_subtitle),

@@ -5,6 +5,10 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -23,8 +27,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -274,7 +278,8 @@ internal fun StreamSourcesSidePanel(
             .fillMaxHeight()
             .width(520.dp)
             .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
-            .background(NuvioTheme.colors.BackgroundElevated)
+            .background(if (isBishTheme()) NuvioTheme.colors.Background else NuvioTheme.colors.BackgroundElevated)
+            .bishTopStripe(isBishTheme())
     ) {
         Column(modifier = Modifier.padding(NuvioTheme.spacing.xl)) {
             Row(
@@ -282,11 +287,19 @@ internal fun StreamSourcesSidePanel(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.sources_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = NuvioTheme.colors.TextPrimary
-                )
+                if (isBishTheme()) {
+                    BishMenuHeading(
+                        lead = stringResource(R.string.bish_pick_a),
+                        word = stringResource(R.string.bish_source),
+                        color = BishPalette.teal
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.sources_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = NuvioTheme.colors.TextPrimary
+                    )
+                }
 
                 DialogButton(
                     text = stringResource(R.string.sources_close),

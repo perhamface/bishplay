@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 
@@ -102,6 +104,8 @@ internal fun PlayerOverlayScaffold(
                     }
                 )
         ) {
+            val isBish = isBishTheme()
+            val scrim = if (isBish) BishPalette.ink else Color.Black
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -111,7 +115,7 @@ internal fun PlayerOverlayScaffold(
                         val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
                         val horizontalGradient = Brush.horizontalGradient(
                             colors = listOf(
-                                Color.Black.copy(alpha = 0.88f),
+                                scrim.copy(alpha = if (isBish) 0.98f else 0.88f),
                                 Color.Transparent
                             ),
                             startX = if (rtl) size.width else 0f,
@@ -119,9 +123,9 @@ internal fun PlayerOverlayScaffold(
                         )
                         val verticalGradient = Brush.verticalGradient(
                             colorStops = arrayOf(
-                                0f to Color.Black.copy(alpha = 0.6f),
-                                0.3f to Color.Black.copy(alpha = 0.4f),
-                                0.6f to Color.Black.copy(alpha = 0.2f),
+                                0f to scrim.copy(alpha = 0.6f),
+                                0.3f to scrim.copy(alpha = 0.4f),
+                                0.6f to scrim.copy(alpha = 0.2f),
                                 1f to Color.Transparent
                             )
                         )

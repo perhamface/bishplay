@@ -5,6 +5,9 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.BishAwareButton
+import com.nuvio.tv.ui.components.bish.BishMenuTheme
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
 import com.nuvio.tv.ui.components.bish.bishFocus
 import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
@@ -145,7 +148,7 @@ import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -1836,15 +1839,17 @@ fun PlayerScreen(
         ) {
             val chaptersTimeline by viewModel.playbackTimeline.collectAsState()
             Box(modifier = Modifier.fillMaxSize()) {
-                ChaptersSidePanel(
-                    chapters = uiState.chapters,
-                    positionMs = chaptersTimeline.currentPosition,
-                    durationMs = chaptersTimeline.duration,
-                    focusRequester = chaptersFocusRequester,
-                    onChapterSelected = { viewModel.onEvent(PlayerEvent.OnSelectChapter(it)) },
-                    onClose = { viewModel.onEvent(PlayerEvent.OnDismissChaptersPanel) },
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                )
+                BishMenuTheme {
+                    ChaptersSidePanel(
+                        chapters = uiState.chapters,
+                        positionMs = chaptersTimeline.currentPosition,
+                        durationMs = chaptersTimeline.duration,
+                        focusRequester = chaptersFocusRequester,
+                        onChapterSelected = { viewModel.onEvent(PlayerEvent.OnSelectChapter(it)) },
+                        onClose = { viewModel.onEvent(PlayerEvent.OnDismissChaptersPanel) },
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
+                }
             }
         }
 
@@ -1878,22 +1883,24 @@ fun PlayerScreen(
             modifier = playerControlsDim
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                EpisodesSidePanel(
-                    uiState = uiState,
-                    episodesFocusRequester = episodesFocusRequester,
-                    streamsFocusRequester = streamsFocusRequester,
-                    onClose = { viewModel.onEvent(PlayerEvent.OnDismissEpisodesPanel) },
-                    onBackToEpisodes = { viewModel.onEvent(PlayerEvent.OnBackFromEpisodeStreams) },
-                    onReloadEpisodeStreams = { viewModel.onEvent(PlayerEvent.OnReloadEpisodeStreams) },
-                    onSeasonSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeSeasonSelected(it)) },
-                    onAddonFilterSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeAddonFilterSelected(it)) },
-                    onEpisodeSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeSelected(it)) },
-                    onEpisodeManualPlay = {
-                        viewModel.onEvent(PlayerEvent.OnEpisodeSelected(it, manualSelection = true))
-                    },
-                    onStreamSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeStreamSelected(it)) },
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                )
+                BishMenuTheme {
+                    EpisodesSidePanel(
+                        uiState = uiState,
+                        episodesFocusRequester = episodesFocusRequester,
+                        streamsFocusRequester = streamsFocusRequester,
+                        onClose = { viewModel.onEvent(PlayerEvent.OnDismissEpisodesPanel) },
+                        onBackToEpisodes = { viewModel.onEvent(PlayerEvent.OnBackFromEpisodeStreams) },
+                        onReloadEpisodeStreams = { viewModel.onEvent(PlayerEvent.OnReloadEpisodeStreams) },
+                        onSeasonSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeSeasonSelected(it)) },
+                        onAddonFilterSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeAddonFilterSelected(it)) },
+                        onEpisodeSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeSelected(it)) },
+                        onEpisodeManualPlay = {
+                            viewModel.onEvent(PlayerEvent.OnEpisodeSelected(it, manualSelection = true))
+                        },
+                        onStreamSelected = { viewModel.onEvent(PlayerEvent.OnEpisodeStreamSelected(it)) },
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
+                }
             }
         }
 
@@ -1924,23 +1931,25 @@ fun PlayerScreen(
             modifier = playerControlsDim
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                StreamSourcesSidePanel(
-                    uiState = uiState,
-                    currentFilename = viewModel.playerStreamFilename(),
-                    streamsFocusRequester = sourceStreamsFocusRequester,
-                    onClose = {
-                        if (uiState.currentStreamUrl.isNullOrBlank()) {
-                            exitPlayer()
-                        } else {
-                            viewModel.onEvent(PlayerEvent.OnDismissSourcesPanel)
-                        }
-                    },
-                    onReload = { viewModel.onEvent(PlayerEvent.OnReloadSourceStreams) },
-                    onAddonFilterSelected = { viewModel.onEvent(PlayerEvent.OnSourceAddonFilterSelected(it)) },
-                    onStreamSelected = { viewModel.onEvent(PlayerEvent.OnSourceStreamSelected(it)) },
-                    onExpandStreams = { viewModel.controller.expandSourceFilteredStreamsIfNeeded() },
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                )
+                BishMenuTheme {
+                    StreamSourcesSidePanel(
+                        uiState = uiState,
+                        currentFilename = viewModel.playerStreamFilename(),
+                        streamsFocusRequester = sourceStreamsFocusRequester,
+                        onClose = {
+                            if (uiState.currentStreamUrl.isNullOrBlank()) {
+                                exitPlayer()
+                            } else {
+                                viewModel.onEvent(PlayerEvent.OnDismissSourcesPanel)
+                            }
+                        },
+                        onReload = { viewModel.onEvent(PlayerEvent.OnReloadSourceStreams) },
+                        onAddonFilterSelected = { viewModel.onEvent(PlayerEvent.OnSourceAddonFilterSelected(it)) },
+                        onStreamSelected = { viewModel.onEvent(PlayerEvent.OnSourceStreamSelected(it)) },
+                        onExpandStreams = { viewModel.controller.expandSourceFilteredStreamsIfNeeded() },
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
+                }
             }
         }
 
@@ -2041,82 +2050,88 @@ fun PlayerScreen(
                 val isAssStyleRestricted = uiState.isAssSubtitleStyleActive &&
                     !(supportsAssStyleCustomization && uiState.editableSubtitleStyle.customizeAss)
 
-                SubtitleStyleSidePanel(
-                    subtitleStyle = uiState.editableSubtitleStyle,
-                    isEditingHdrStyle = uiState.isEditingHdrSubtitleStyle,
-                    onEvent = { event ->
-                        val allowed = !isAssStyleRestricted ||
-                            event is PlayerEvent.OnSetSubtitleSize ||
-                            (supportsAssStyleCustomization && event is PlayerEvent.OnSetSubtitleCustomizeAss)
-                        if (allowed) viewModel.onEvent(event)
-                    },
-                    isStyleDisabledByLibass = isAssStyleRestricted,
-                    supportsAssStyleCustomization = supportsAssStyleCustomization,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                )
+                BishMenuTheme {
+                    SubtitleStyleSidePanel(
+                        subtitleStyle = uiState.editableSubtitleStyle,
+                        isEditingHdrStyle = uiState.isEditingHdrSubtitleStyle,
+                        onEvent = { event ->
+                            val allowed = !isAssStyleRestricted ||
+                                event is PlayerEvent.OnSetSubtitleSize ||
+                                (supportsAssStyleCustomization && event is PlayerEvent.OnSetSubtitleCustomizeAss)
+                            if (allowed) viewModel.onEvent(event)
+                        },
+                        isStyleDisabledByLibass = isAssStyleRestricted,
+                        supportsAssStyleCustomization = supportsAssStyleCustomization,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                    )
+                }
             }
         }
 
         // Audio track dialog
-        AudioSelectionOverlay(
-            visible = uiState.showAudioOverlay,
-            tracks = uiState.serverAudioTracks.ifEmpty { uiState.audioTracks },
-            selectedIndex = uiState.serverAudioTracks.firstOrNull { it.isSelected }?.index ?: uiState.selectedAudioTrackIndex,
-            audioDelayMs = uiState.audioDelayMs,
-            audioAmplificationDb = uiState.audioAmplificationDb,
-            isAmplificationAvailable = uiState.isAudioAmplificationAvailable,
-            persistAmplification = uiState.persistAudioAmplification,
-            centerMixLevelDb = uiState.centerMixLevelDb,
-            isCenterMixAvailable = uiState.isCenterMixAvailable,
-            nightMode = uiState.nightMode,
-            isNightModeAvailable = uiState.isNightModeAvailable,
-            onTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectAudioTrack(it)) },
-            onAudioDelayChange = { viewModel.onEvent(PlayerEvent.OnSetAudioDelayMs(it)) },
-            onAmplificationChange = { viewModel.onEvent(PlayerEvent.OnSetAudioAmplificationDb(it)) },
-            onPersistAmplificationChange = {
-                viewModel.onEvent(PlayerEvent.OnSetPersistAudioAmplification(it))
-            },
-            onCenterMixLevelChange = {
-                viewModel.onEvent(PlayerEvent.OnSetCenterMixLevelDb(it))
-            },
-            onNightModeChange = { viewModel.onEvent(PlayerEvent.OnSetNightMode(it)) },
-            onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay) },
-            modifier = Modifier
-                .fillMaxSize()
-                .zIndex(2.6f)
-                .then(playerControlsDim)
-        )
+        BishMenuTheme {
+            AudioSelectionOverlay(
+                visible = uiState.showAudioOverlay,
+                tracks = uiState.serverAudioTracks.ifEmpty { uiState.audioTracks },
+                selectedIndex = uiState.serverAudioTracks.firstOrNull { it.isSelected }?.index ?: uiState.selectedAudioTrackIndex,
+                audioDelayMs = uiState.audioDelayMs,
+                audioAmplificationDb = uiState.audioAmplificationDb,
+                isAmplificationAvailable = uiState.isAudioAmplificationAvailable,
+                persistAmplification = uiState.persistAudioAmplification,
+                centerMixLevelDb = uiState.centerMixLevelDb,
+                isCenterMixAvailable = uiState.isCenterMixAvailable,
+                nightMode = uiState.nightMode,
+                isNightModeAvailable = uiState.isNightModeAvailable,
+                onTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectAudioTrack(it)) },
+                onAudioDelayChange = { viewModel.onEvent(PlayerEvent.OnSetAudioDelayMs(it)) },
+                onAmplificationChange = { viewModel.onEvent(PlayerEvent.OnSetAudioAmplificationDb(it)) },
+                onPersistAmplificationChange = {
+                    viewModel.onEvent(PlayerEvent.OnSetPersistAudioAmplification(it))
+                },
+                onCenterMixLevelChange = {
+                    viewModel.onEvent(PlayerEvent.OnSetCenterMixLevelDb(it))
+                },
+                onNightModeChange = { viewModel.onEvent(PlayerEvent.OnSetNightMode(it)) },
+                onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(2.6f)
+                    .then(playerControlsDim)
+            )
+        }
 
-        SubtitleSelectionOverlay(
-            visible = uiState.showSubtitleOverlay,
-            internalTracks = uiState.serverSubtitleTracks.ifEmpty { uiState.subtitleTracks },
-            selectedInternalIndex = if (uiState.serverSubtitleTracks.isEmpty()) {
-                uiState.selectedSubtitleTrackIndex
-            } else {
-                uiState.serverSubtitleTracks.firstOrNull { it.isSelected }?.index ?: -1
-            },
-            addonSubtitles = uiState.addonSubtitles,
-            selectedAddonSubtitle = uiState.selectedAddonSubtitle,
-            subtitleStyle = uiState.editableSubtitleStyle,
-            isEditingHdrStyle = uiState.isEditingHdrSubtitleStyle,
-            subtitleDelayMs = uiState.subtitleDelayMs,
-            installedSubtitleAddonOrder = uiState.installedSubtitleAddonOrder,
-            isLoadingAddons = uiState.isLoadingAddonSubtitles,
-            useLibass = uiState.useLibass,
-            isUsingMpv = uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER,
-            onInternalTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
-            onAddonSubtitleSelected = { viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
-            onDisableSubtitles = { viewModel.onEvent(PlayerEvent.OnDisableSubtitles) },
-            isSyncPanelOpen = uiState.subtitleSyncPanel != null,
-            onOpenSyncPanel = { viewModel.onEvent(PlayerEvent.OnOpenSubtitleSyncPanel) },
-            onEvent = { viewModel.onEvent(it) },
-            onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay) },
-            modifier = Modifier
-                .fillMaxSize()
-                .zIndex(2.6f)
-                .then(playerControlsDim)
-        )
+        BishMenuTheme {
+            SubtitleSelectionOverlay(
+                visible = uiState.showSubtitleOverlay,
+                internalTracks = uiState.serverSubtitleTracks.ifEmpty { uiState.subtitleTracks },
+                selectedInternalIndex = if (uiState.serverSubtitleTracks.isEmpty()) {
+                    uiState.selectedSubtitleTrackIndex
+                } else {
+                    uiState.serverSubtitleTracks.firstOrNull { it.isSelected }?.index ?: -1
+                },
+                addonSubtitles = uiState.addonSubtitles,
+                selectedAddonSubtitle = uiState.selectedAddonSubtitle,
+                subtitleStyle = uiState.editableSubtitleStyle,
+                isEditingHdrStyle = uiState.isEditingHdrSubtitleStyle,
+                subtitleDelayMs = uiState.subtitleDelayMs,
+                installedSubtitleAddonOrder = uiState.installedSubtitleAddonOrder,
+                isLoadingAddons = uiState.isLoadingAddonSubtitles,
+                useLibass = uiState.useLibass,
+                isUsingMpv = uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER,
+                onInternalTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
+                onAddonSubtitleSelected = { viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
+                onDisableSubtitles = { viewModel.onEvent(PlayerEvent.OnDisableSubtitles) },
+                isSyncPanelOpen = uiState.subtitleSyncPanel != null,
+                onOpenSyncPanel = { viewModel.onEvent(PlayerEvent.OnOpenSubtitleSyncPanel) },
+                onEvent = { viewModel.onEvent(it) },
+                onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(2.6f)
+                    .then(playerControlsDim)
+            )
+        }
 
         var lastSubtitleSyncPanel by remember { mutableStateOf<SubtitleSyncPanelState?>(null) }
         uiState.subtitleSyncPanel?.let { lastSubtitleSyncPanel = it }
@@ -2131,16 +2146,18 @@ fun PlayerScreen(
             val subtitleSyncTimeline by viewModel.playbackTimeline.collectAsState()
             Box(modifier = Modifier.fillMaxSize()) {
                 lastSubtitleSyncPanel?.let { panel ->
-                    SubtitleSyncSidePanel(
-                        panel = panel,
-                        positionMs = subtitleSyncTimeline.currentPosition,
-                        userDelayMs = uiState.subtitleDelayMs,
-                        isOpen = uiState.subtitleSyncPanel != null,
-                        focusRequester = subtitleSyncFocusRequester,
-                        onAction = { viewModel.onEvent(PlayerEvent.OnApplySubtitleSyncAction(it)) },
-                        onClose = { viewModel.onEvent(PlayerEvent.OnDismissSubtitleSyncPanel) },
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    )
+                    BishMenuTheme {
+                        SubtitleSyncSidePanel(
+                            panel = panel,
+                            positionMs = subtitleSyncTimeline.currentPosition,
+                            userDelayMs = uiState.subtitleDelayMs,
+                            isOpen = uiState.subtitleSyncPanel != null,
+                            focusRequester = subtitleSyncFocusRequester,
+                            onAction = { viewModel.onEvent(PlayerEvent.OnApplySubtitleSyncAction(it)) },
+                            onClose = { viewModel.onEvent(PlayerEvent.OnDismissSubtitleSyncPanel) },
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        )
+                    }
                 }
             }
         }
@@ -2194,12 +2211,14 @@ fun PlayerScreen(
         }
 
         if (uiState.showSpeedDialog) {
-            SpeedSelectionDialog(
-                currentSpeed = uiState.playbackSpeed,
-                onSpeedSelected = { viewModel.onEvent(PlayerEvent.OnSetPlaybackSpeed(it)) },
-                onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay) },
-                brightness = uiState.playerControlsBrightness
-            )
+            BishMenuTheme {
+                SpeedSelectionDialog(
+                    currentSpeed = uiState.playbackSpeed,
+                    onSpeedSelected = { viewModel.onEvent(PlayerEvent.OnSetPlaybackSpeed(it)) },
+                    onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay) },
+                    brightness = uiState.playerControlsBrightness
+                )
+            }
         }
     }
 }
@@ -4027,19 +4046,21 @@ private fun SubtitleTimingDialogHost(
 ) {
     val playbackTimeline by viewModel.playbackTimeline.collectAsState()
 
-    SubtitleTimingDialog(
-        modifier = modifier,
-        currentPositionMs = playbackTimeline.currentPosition,
-        subtitleDelayMs = subtitleDelayMs,
-        selectedAddonSubtitle = selectedAddonSubtitle,
-        cues = cues,
-        capturedVideoMs = capturedVideoMs,
-        statusMessage = statusMessage,
-        errorMessage = errorMessage,
-        isLoadingCues = isLoadingCues,
-        onCaptureNow = onCaptureNow,
-        onCueSelected = onCueSelected
-    )
+    BishMenuTheme {
+        SubtitleTimingDialog(
+            modifier = modifier,
+            currentPositionMs = playbackTimeline.currentPosition,
+            subtitleDelayMs = subtitleDelayMs,
+            selectedAddonSubtitle = selectedAddonSubtitle,
+            cues = cues,
+            capturedVideoMs = capturedVideoMs,
+            statusMessage = statusMessage,
+            errorMessage = errorMessage,
+            isLoadingCues = isLoadingCues,
+            onCaptureNow = onCaptureNow,
+            onCueSelected = onCueSelected
+        )
+    }
 }
 
 @Composable
@@ -4679,12 +4700,21 @@ private fun SpeedSelectionDialog(
             Column(
                 modifier = Modifier.padding(NuvioTheme.spacing.xl)
             ) {
-                Text(
-                    text = stringResource(R.string.player_speed_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = NuvioTheme.colors.TextPrimary,
-                    modifier = Modifier.padding(bottom = NuvioTheme.spacing.lg)
-                )
+                if (isBishTheme()) {
+                    BishMenuHeading(
+                        lead = stringResource(R.string.bish_pick_a),
+                        word = stringResource(R.string.bish_speed_word),
+                        color = BishPalette.teal,
+                        modifier = Modifier.padding(bottom = NuvioTheme.spacing.lg)
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.player_speed_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = NuvioTheme.colors.TextPrimary,
+                        modifier = Modifier.padding(bottom = NuvioTheme.spacing.lg)
+                    )
+                }
 
                 LazyColumn(
                     state = listState,
@@ -4912,6 +4942,7 @@ private fun SpeedItem(
             containerColor = if (isSelected) NuvioTheme.colors.Secondary.copy(alpha = 0.2f) else NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
+        bishSelected = isSelected,
         shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm))
     ) {
         Row(
@@ -4947,7 +4978,7 @@ internal fun DialogButton(
     enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    Button(
+    BishAwareButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier,

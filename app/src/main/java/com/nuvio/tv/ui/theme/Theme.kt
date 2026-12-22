@@ -23,6 +23,16 @@ data class NuvioExtendedColors(
     val rating: Color
 )
 
+internal fun NuvioColorScheme.toExtendedColors() = NuvioExtendedColors(
+    backgroundElevated = BackgroundElevated,
+    backgroundCard = BackgroundCard,
+    textSecondary = TextSecondary,
+    textTertiary = TextTertiary,
+    focusRing = FocusRing,
+    focusBackground = FocusBackground,
+    rating = Rating
+)
+
 val LocalNuvioColors = staticCompositionLocalOf {
     NuvioColorScheme(ThemeColors.Ocean)
 }
@@ -90,15 +100,7 @@ fun NuvioTheme(
         error = colorScheme.Error
     )
 
-    val extendedColors = NuvioExtendedColors(
-        backgroundElevated = colorScheme.BackgroundElevated,
-        backgroundCard = colorScheme.BackgroundCard,
-        textSecondary = colorScheme.TextSecondary,
-        textTertiary = colorScheme.TextTertiary,
-        focusRing = colorScheme.FocusRing,
-        focusBackground = colorScheme.FocusBackground,
-        rating = colorScheme.Rating
-    )
+    val extendedColors = colorScheme.toExtendedColors()
 
     CompositionLocalProvider(
         LocalNuvioColors provides colorScheme,

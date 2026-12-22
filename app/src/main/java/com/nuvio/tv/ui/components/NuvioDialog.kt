@@ -1,5 +1,10 @@
 package com.nuvio.tv.ui.components
 
+import androidx.compose.ui.unit.sp
+import com.nuvio.tv.ui.components.bish.BishMenuTheme
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.contentTextDirection
 
@@ -61,8 +66,10 @@ fun NuvioDialog(
     var isReady by remember { mutableStateOf(!suppressFirstKeyUp) }
     val maxDialogHeight = (LocalConfiguration.current.screenHeightDp.dp - NuvioTheme.spacing.xxxl).coerceAtLeast(320.dp)
     val containerShape = RoundedCornerShape(containerCornerRadius)
+    // Dialogs with their own artwork or brand colours keep them.
+    val isBish = isBishTheme() && containerBrush == null
     val backgroundModifier = if (containerBrush == null) {
-        Modifier.background(NuvioTheme.colors.BackgroundElevated, containerShape)
+        Modifier.background(NuvioTheme.colors.BackgroundElevated, containerShape).bishTopStripe(isBish, 5.dp)
     } else {
         Modifier.background(containerBrush, containerShape)
     }
@@ -106,9 +113,8 @@ fun NuvioDialog(
                 if (title.isNotBlank()) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            textDirection = title.contentTextDirection()
-                        ),
+                        style = (if (isBish) bishText(21.sp, tracking = -0.02f) else MaterialTheme.typography.titleLarge)
+                            .copy(textDirection = title.contentTextDirection()),
                         color = NuvioTheme.colors.TextPrimary,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = titleTextAlign,
@@ -125,7 +131,7 @@ fun NuvioDialog(
                     )
                 }
 
-                content()
+                if (isBish) BishMenuTheme { content() } else content()
             }
         }
     }

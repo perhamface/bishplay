@@ -42,7 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.Border
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -162,7 +162,7 @@ private fun SyncPromptPanel(
         Text(
             text = stringResource(R.string.subtitle_timing_press_sync),
             style = MaterialTheme.typography.headlineSmall,
-            color = Color.White
+            color = NuvioTheme.colors.TextPrimary
         )
 
         Card(
@@ -178,7 +178,7 @@ private fun SyncPromptPanel(
             Text(
                 text = stringResource(R.string.subtitle_timing_sync_button),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.White,
+                color = NuvioTheme.colors.TextPrimary,
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = NuvioTheme.spacing.md)
             )
         }
@@ -230,14 +230,14 @@ private fun CueSelectionPanel(
                     stringResource(R.string.subtitle_timing_capturing)
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.9f)
+                color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.9f)
             )
 
             if (selectedAddonSubtitle != null) {
                 Text(
                     text = Subtitle.languageCodeToName(selectedAddonSubtitle.lang),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.68f)
+                    color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.68f)
                 )
             }
         }
@@ -283,7 +283,7 @@ private fun CueSelectionPanel(
                     Text(
                         text = stringResource(R.string.subtitle_timing_loading),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.7f)
+                        color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -294,7 +294,7 @@ private fun CueSelectionPanel(
             Text(
                 text = stringResource(R.string.subtitle_timing_no_lines_found),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.72f)
+                color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.72f)
             )
             return
         }
@@ -325,7 +325,7 @@ private fun CueSelectionPanel(
         Text(
             text = stringResource(R.string.subtitle_timing_press_back_cancel),
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.55f)
+            color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.55f)
         )
     }
 }

@@ -118,20 +118,22 @@ class NuvioColorScheme(
     val Menu = if (pureBlackSurfaces) pureBlack else palette.menu
     val Modal = if (pureBlackSurfaces) pureBlack else palette.modal
     val PlayerOverlay = palette.playerOverlay
-    val Divider = NuvioPrimitives.neutral750
+    val Divider = palette.content.border
 
-    val Primary = NuvioPrimitives.neutral500
+    val Primary = palette.content.primary
     val PrimaryVariant = NuvioPrimitives.neutral650
-    val OnPrimary = NuvioPrimitives.white
+    val OnPrimary = palette.content.onPrimary
     val Secondary = palette.secondary
     val SecondaryVariant = palette.secondaryVariant
     val OnSecondary = palette.onSecondary
     val OnSecondaryVariant = palette.onSecondaryVariant
+    val Selected = palette.selected
+    val OnSelected = palette.onSelected
 
-    val TextPrimary = NuvioPrimitives.white
-    val TextSecondary = NuvioPrimitives.neutral400
-    val TextTertiary = NuvioPrimitives.neutral600
-    val TextDisabled = NuvioPrimitives.neutral700
+    val TextPrimary = palette.content.textPrimary
+    val TextSecondary = palette.content.textSecondary
+    val TextTertiary = palette.content.textTertiary
+    val TextDisabled = palette.content.textDisabled
     val TextInverse = NuvioPrimitives.neutral925
 
     val FocusRing = palette.focusRing
@@ -140,9 +142,9 @@ class NuvioColorScheme(
     val FocusScrim = NuvioPrimitives.black.copy(alpha = 0.32f)
 
     val Rating = NuvioPrimitives.rating
-    val Error = NuvioPrimitives.error
-    val Warning = NuvioPrimitives.warning
-    val Success = NuvioPrimitives.success
+    val Error = palette.content.error
+    val Warning = palette.content.warning
+    val Success = palette.content.success
     val Info = NuvioPrimitives.info
     val Watched = NuvioPrimitives.success
     val Unwatched = NuvioPrimitives.neutral600
@@ -150,9 +152,9 @@ class NuvioColorScheme(
     val Torrent = NuvioPrimitives.torrent
     val Premium = NuvioPrimitives.premium
 
-    val Border = NuvioPrimitives.neutral750
+    val Border = palette.content.border
     val BorderFocused = FocusRing
-    val BorderMuted = NuvioPrimitives.neutral750.copy(alpha = 0.58f)
+    val BorderMuted = palette.content.border.copy(alpha = 0.58f)
 
     val Scrim = NuvioPrimitives.black.copy(alpha = 0.62f)
     val ImageScrim = NuvioPrimitives.black.copy(alpha = 0.58f)

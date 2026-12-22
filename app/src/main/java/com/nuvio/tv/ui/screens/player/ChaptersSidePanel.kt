@@ -2,6 +2,10 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,8 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -37,7 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -77,7 +81,8 @@ internal fun ChaptersSidePanel(
             .fillMaxHeight()
             .width(520.dp)
             .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
-            .background(NuvioTheme.colors.BackgroundElevated)
+            .background(if (isBishTheme()) NuvioTheme.colors.Background else NuvioTheme.colors.BackgroundElevated)
+            .bishTopStripe(isBishTheme())
     ) {
         Column(modifier = Modifier.padding(NuvioTheme.spacing.xl)) {
             Row(
@@ -85,11 +90,19 @@ internal fun ChaptersSidePanel(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.player_chapters_title, chapters.size),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = NuvioTheme.colors.TextPrimary
-                )
+                if (isBishTheme()) {
+                    BishMenuHeading(
+                        lead = stringResource(R.string.bish_pick_a),
+                        word = stringResource(R.string.bish_chapter_word),
+                        color = BishPalette.orange
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.player_chapters_title, chapters.size),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = NuvioTheme.colors.TextPrimary
+                    )
+                }
                 DialogButton(
                     text = stringResource(R.string.episodes_panel_close),
                     onClick = onClose,
@@ -139,8 +152,9 @@ private fun ChapterItem(
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
+        bishSelected = isCurrent,
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = if (isBishTheme()) NuvioTheme.colors.BackgroundElevated else NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = CardDefaults.border(
@@ -162,7 +176,7 @@ private fun ChapterItem(
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
                             contentDescription = stringResource(R.string.cd_current),
-                            tint = NuvioTheme.colors.Primary,
+                            tint = if (isBishTheme()) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.Primary,
                             modifier = Modifier.size(20.dp)
                         )
                     } else {
@@ -176,7 +190,7 @@ private fun ChapterItem(
                 Text(
                     text = chapter.title ?: stringResource(R.string.player_chapter_number, number),
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isCurrent) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary,
+                    color = if (isCurrent && !isBishTheme()) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -199,13 +213,13 @@ private fun ChapterItem(
                             .weight(1f)
                             .height(4.dp)
                             .clip(RoundedCornerShape(2.dp))
-                            .background(Color.White.copy(alpha = 0.2f))
+                            .background(NuvioTheme.colors.TextPrimary.copy(alpha = 0.2f))
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .fillMaxWidth(progress)
-                                .background(NuvioTheme.colors.Primary)
+                                .background(if (isBishTheme()) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.Primary)
                         )
                     }
                     Text(

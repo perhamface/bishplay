@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.account
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.components.bish.LocalBishFocused
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.contentTextDirection
@@ -48,7 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -193,7 +195,7 @@ private fun AccountInlineNote(text: String) {
         color = NuvioTheme.colors.TextTertiary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = NuvioTheme.spacing.md)
+            .padding(horizontal = if (isBishTheme()) 0.dp else NuvioTheme.spacing.md)
     )
 }
 
@@ -489,15 +491,19 @@ private fun SignOutSettingsButton(
                 imageVector = Icons.AutoMirrored.Filled.Logout,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = Color(0xFFF44336)
+                tint = signOutColor()
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 text = stringResource(R.string.account_sign_out),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFF44336),
+                color = signOutColor(),
                 fontWeight = FontWeight.Medium
             )
         }
     }
 }
+
+@Composable
+private fun signOutColor(): Color =
+    if (LocalBishFocused.current) NuvioTheme.colors.Error else Color(0xFFF44336)

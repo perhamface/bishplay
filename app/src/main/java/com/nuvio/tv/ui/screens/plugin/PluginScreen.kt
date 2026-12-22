@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.plugin
 
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -88,14 +90,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.focus.focusRestorer
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.components.bish.BishAwareButton as Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
-import androidx.tv.material3.Switch
+import com.nuvio.tv.ui.components.bish.BishAwareSurface as Surface
+import com.nuvio.tv.ui.components.bish.BishAwareSwitch as Switch
 import androidx.tv.material3.SwitchDefaults
 import androidx.tv.material3.Text
 import com.nuvio.tv.domain.model.LocalScraperResult
@@ -194,6 +196,7 @@ fun PluginScreenContent(
         modifier = Modifier
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
+            .bishTopStripe(isBishTheme())
     ) {
         Box(
             modifier = Modifier
@@ -827,6 +830,7 @@ private fun QrCodeOverlay(
                     )
                 ),
                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                bishCorner = null,
                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
             ) {
                 Row(
@@ -998,7 +1002,8 @@ private fun ConfirmRepoChangesDialog(
                                     shape = RoundedCornerShape(50)
                                 )
                             ),
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                            bishCorner = null
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
@@ -1033,7 +1038,8 @@ private fun ConfirmRepoChangesDialog(
                                     shape = RoundedCornerShape(50)
                                 )
                             ),
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                            bishCorner = null
                         ) {
                             Text(
                                 text = stringResource(R.string.plugin_confirm_confirm),
@@ -1111,7 +1117,8 @@ private fun ConfirmScraperEnableDialog(
                                 shape = RoundedCornerShape(50)
                             )
                         ),
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                        bishCorner = null
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
@@ -1146,7 +1153,8 @@ private fun ConfirmScraperEnableDialog(
                                 shape = RoundedCornerShape(50)
                             )
                         ),
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                        bishCorner = null
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
