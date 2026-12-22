@@ -52,11 +52,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
-import androidx.tv.material3.IconButton
+import com.nuvio.tv.ui.components.bish.BishAwareIconButton as IconButton
 import androidx.tv.material3.IconButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -124,7 +124,7 @@ internal fun SubtitleStyleSidePanel(
                 Text(
                     text = stringResource(R.string.subtitle_style_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White
+                    color = NuvioTheme.colors.TextPrimary
                 )
                 if (supportsAssStyleCustomization) {
                     Row(
@@ -134,7 +134,7 @@ internal fun SubtitleStyleSidePanel(
                         Text(
                             text = stringResource(R.string.subtitle_style_customize_ass),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.8f)
+                            color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.8f)
                         )
                         SubtitleStyleToggleButton(
                             isEnabled = subtitleStyle.customizeAss,
@@ -289,7 +289,7 @@ internal fun SubtitleStyleSidePanel(
                             Text(
                                 text = stringResource(R.string.subtitle_style_color),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.7f)
+                                color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.7f)
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
@@ -351,7 +351,7 @@ internal fun SubtitleStyleSidePanel(
                         Text(
                             text = stringResource(R.string.subtitle_style_reset),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.8f),
+                            color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.8f),
                             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = 10.dp)
                         )
                     }
@@ -384,7 +384,7 @@ private fun SubtitleStyleSection(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.8f)
                 )
             }
         }
@@ -411,7 +411,7 @@ private fun SubtitleStyleSettingRow(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White,
+                color = NuvioTheme.colors.TextPrimary,
                 modifier = Modifier.padding(bottom = 6.dp)
             )
         }
@@ -459,7 +459,7 @@ private fun SubtitleStyleValueDisplay(text: String) {
         Text(
             text = text.keepLtr(),
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White,
+            color = NuvioTheme.colors.TextPrimary,
             maxLines = 1,
             softWrap = false
         )

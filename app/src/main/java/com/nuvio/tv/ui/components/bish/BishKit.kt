@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components.bish
 
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -146,25 +148,35 @@ fun BishStripe(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(7.dp)
-            .drawBehind {
-                val colors = BishPalette.stripe
-                val segment = size.width / colors.size
-                val slant = size.height * 2.1f
-                colors.forEachIndexed { index, color ->
-                    val left = segment * index
-                    val right = if (index == colors.lastIndex) size.width + slant else segment * (index + 1)
-                    drawPath(
-                        path = Path().apply {
-                            moveTo(left, 0f)
-                            lineTo(right, 0f)
-                            lineTo(right - slant, size.height)
-                            lineTo(if (index == 0) 0f else left - slant, size.height)
-                            close()
-                        },
-                        color = color
-                    )
-                }
-            }
+            .height(StripeHeight)
+            .drawBehind { drawBishStripe(size.height) }
     )
+}
+
+/** [BishStripe] painted on a container's own top edge, for screens and panels with inner padding. */
+internal fun Modifier.bishTopStripe(enabled: Boolean = true, height: Dp = StripeHeight): Modifier =
+    if (enabled) drawBehind { drawBishStripe(height.toPx()) } else this
+
+private val StripeHeight = 7.dp
+
+private fun DrawScope.drawBishStripe(height: Float) {
+    val colors = BishPalette.stripe
+    val segment = size.width / colors.size
+    val slant = height * 2.1f
+    clipRect(bottom = height) {
+        colors.forEachIndexed { index, color ->
+            val left = segment * index
+            val right = if (index == colors.lastIndex) size.width + slant else segment * (index + 1)
+            drawPath(
+                path = Path().apply {
+                    moveTo(left, 0f)
+                    lineTo(right, 0f)
+                    lineTo(right - slant, height)
+                    lineTo(if (index == 0) 0f else left - slant, height)
+                    close()
+                },
+                color = color
+            )
+        }
+    }
 }

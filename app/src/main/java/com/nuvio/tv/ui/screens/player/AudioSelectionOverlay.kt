@@ -2,6 +2,12 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.BorderStroke
@@ -54,7 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -182,12 +188,21 @@ internal fun AudioSelectionOverlay(
                 .fillMaxHeight(),
             verticalArrangement = Arrangement.Bottom
         ) {
-            Text(
-                text = stringResource(R.string.audio_dialog_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
-                modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm)
-            )
+            if (isBishTheme()) {
+                BishMenuHeading(
+                    lead = stringResource(R.string.bish_pick),
+                    word = stringResource(R.string.bish_audio),
+                    color = BishPalette.orange,
+                    modifier = Modifier.padding(bottom = NuvioTheme.spacing.md)
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.audio_dialog_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White,
+                    modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm)
+                )
+            }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
@@ -323,10 +338,7 @@ private fun AudioTrackCard(
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties { end = rightFocusRequester }
             .onFocusChanged { if (it.isFocused) onFocused() },
-        colors = CardDefaults.colors(
-            containerColor = if (isSelected) NuvioTheme.colors.Secondary else Color.Transparent,
-            focusedContainerColor = if (isSelected) NuvioTheme.colors.Secondary else Color.Transparent
-        ),
+        colors = overlayCardColors(isSelected),
         shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
         border = CardDefaults.border(
             border = Border(
@@ -340,13 +352,17 @@ private fun AudioTrackCard(
         ),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
-        val primaryTextColor = if (isSelected) NuvioTheme.colors.OnSecondary else Color.White
-        val secondaryTextColor = if (isSelected) {
+        val primaryTextColor = overlayTextColor(isSelected)
+        val secondaryTextColor = if (isBishTheme()) {
+            NuvioTheme.colors.TextSecondary
+        } else if (isSelected) {
             NuvioTheme.colors.OnSecondary.copy(alpha = 0.82f)
         } else {
             Color.White.copy(alpha = 0.72f)
         }
-        val metadataTextColor = if (isSelected) {
+        val metadataTextColor = if (isBishTheme()) {
+            NuvioTheme.colors.TextSecondary
+        } else if (isSelected) {
             NuvioTheme.colors.OnSecondary.copy(alpha = 0.72f)
         } else {
             NuvioTheme.colors.TextTertiary
@@ -365,7 +381,7 @@ private fun AudioTrackCard(
             ) {
                 Text(
                     text = track.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (isBishTheme()) bishText(15.sp, FontWeight.Bold) else MaterialTheme.typography.titleMedium,
                     color = primaryTextColor
                 )
                 if (!track.language.isNullOrBlank() && track.language != "und") {
@@ -388,7 +404,7 @@ private fun AudioTrackCard(
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
-                    tint = NuvioTheme.colors.OnSecondary
+                    tint = primaryTextColor
                 )
             }
         }
@@ -641,10 +657,7 @@ private fun AudioControlsContent(
                             up = persistUpFocusRequester
                             down = persistFocusRequester
                         },
-                    colors = CardDefaults.colors(
-                        containerColor = if (nightModeOn) NuvioTheme.colors.Secondary else Color.Transparent,
-                        focusedContainerColor = if (nightModeOn) NuvioTheme.colors.Secondary else Color.Transparent
-                    ),
+                    colors = overlayToggleColors(nightModeOn),
                     shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
                     border = CardDefaults.border(
                         border = Border(
@@ -661,7 +674,7 @@ private fun AudioControlsContent(
                     Text(
                         text = stringResource(R.string.audio_night_mode_value, nightModeLevelLabel(nightMode)),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (nightModeOn) NuvioTheme.colors.OnSecondary else Color.White,
+                        color = overlayToggleTextColor(nightModeOn),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                     )
                 }
@@ -684,10 +697,7 @@ private fun AudioControlsContent(
                         start = persistLeftFocusRequester
                         up = if (isNightModeAvailable) nightModeFocusRequester else persistUpFocusRequester
                     },
-                colors = CardDefaults.colors(
-                    containerColor = if (persistAmplification) NuvioTheme.colors.Secondary else Color.Transparent,
-                    focusedContainerColor = if (persistAmplification) NuvioTheme.colors.Secondary else Color.Transparent
-                ),
+                colors = overlayToggleColors(persistAmplification),
                 shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
                 border = CardDefaults.border(
                     border = Border(
@@ -708,7 +718,7 @@ private fun AudioControlsContent(
                         stringResource(R.string.audio_mix_persist_off)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (persistAmplification) NuvioTheme.colors.OnSecondary else Color.White,
+                    color = overlayToggleTextColor(persistAmplification),
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                 )
             }
@@ -846,13 +856,20 @@ private fun StepCard(
                 downFocusRequester?.let { down = it }
             },
         colors = CardDefaults.colors(
-            containerColor = if (enabled) Color.Transparent else Color.White.copy(alpha = 0.06f),
+            containerColor = when {
+                !enabled -> Color.White.copy(alpha = 0.06f)
+                isBishTheme() -> NuvioTheme.colors.BackgroundCard
+                else -> Color.Transparent
+            },
             focusedContainerColor = if (enabled) Color.Transparent else Color.White.copy(alpha = 0.06f)
         ),
         shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
         border = CardDefaults.border(
             border = Border(
-                border = BorderStroke(NuvioTheme.spacing.xxs, if (enabled) Color.White.copy(alpha = 0.18f) else Color.Transparent),
+                border = BorderStroke(
+                    NuvioTheme.spacing.xxs,
+                    if (enabled && !isBishTheme()) Color.White.copy(alpha = 0.18f) else Color.Transparent
+                ),
                 shape = RoundedCornerShape(NuvioTheme.radii.md)
             ),
             focusedBorder = Border(
@@ -874,7 +891,7 @@ private fun StepCard(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (enabled) Color.White else Color.White.copy(alpha = 0.35f)
+                tint = NuvioTheme.colors.TextPrimary.copy(alpha = if (enabled) 1f else 0.35f)
             )
         }
     }

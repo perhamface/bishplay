@@ -2,6 +2,14 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.ui.text.TextStyle
+import com.nuvio.tv.ui.theme.BishPalette
+import com.nuvio.tv.ui.components.bish.BishGroupLabel
+import com.nuvio.tv.ui.components.bish.BishInk
+import com.nuvio.tv.ui.components.bish.BishToggle
+import com.nuvio.tv.ui.components.bish.LocalBishFocused
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.annotation.RawRes
@@ -79,9 +87,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.components.bish.BishAwareButton as Button
 import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardBorder
 import androidx.tv.material3.CardColors
 import androidx.tv.material3.CardDefaults
@@ -133,7 +141,8 @@ internal fun Modifier.settingsOptionRow(fallbackOption: FocusRequester): Modifie
 
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
-internal fun isFlatSettingsStyle(): Boolean = NuvioTheme.settingsUiStyle != SettingsUiStyle.CLASSIC
+internal fun isFlatSettingsStyle(): Boolean =
+    isBishTheme() || NuvioTheme.settingsUiStyle != SettingsUiStyle.CLASSIC
 
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
@@ -161,7 +170,12 @@ internal fun settingsTallRowShape(): RoundedCornerShape =
     if (isFlatSettingsStyle()) settingsRowShape() else RoundedCornerShape(SettingsSecondaryCardRadius)
 
 @Composable
-internal fun settingsRowColors(): CardColors = if (isFlatSettingsStyle()) {
+internal fun settingsRowColors(): CardColors = if (isBishTheme()) {
+    CardDefaults.colors(
+        containerColor = NuvioTheme.colors.BackgroundElevated,
+        focusedContainerColor = BishPalette.yellow
+    )
+} else if (isFlatSettingsStyle()) {
     CardDefaults.colors(
         containerColor = Color.Transparent,
         focusedContainerColor = settingsFocusFillColor()
@@ -192,6 +206,11 @@ internal object SettingsTestTags {
     const val ROW_ICON = "settings_row_icon"
 }
 
+/** Title style shared by every settings row. */
+@Composable
+internal fun settingsRowTitleStyle(): TextStyle =
+    if (isBishTheme()) bishText(14.5.sp, FontWeight.Bold) else MaterialTheme.typography.bodyLarge
+
 @Composable
 private fun SettingsRowLeadingIcon(
     icon: ImageVector,
@@ -199,6 +218,15 @@ private fun SettingsRowLeadingIcon(
     focused: Boolean
 ) {
     val contentAlpha = if (enabled) 1f else 0.4f
+    if (isBishTheme()) {
+        BishIconTile(
+            colorIndex = Math.floorMod(icon.name.hashCode(), BishTileColors.size),
+            modifier = Modifier.alpha(contentAlpha).testTag(SettingsTestTags.ROW_ICON)
+        ) { tint ->
+            Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+        return
+    }
     Icon(
         imageVector = icon,
         contentDescription = null,
@@ -368,8 +396,23 @@ internal fun SettingsRailButton(
     onFocused: () -> Unit = {},
     icon: ImageVector? = null,
     rawIconRes: Int? = null,
-    suppressSelectedVisual: Boolean = false
+    suppressSelectedVisual: Boolean = false,
+    accentIndex: Int = 0
 ) {
+    if (isBishTheme()) {
+        BishSettingsRailButton(
+            title = title,
+            isSelected = isSelected,
+            showSelected = isSelected && !suppressSelectedVisual,
+            accentIndex = accentIndex,
+            onClick = onClick,
+            modifier = if (focusRequester != null) modifier.focusRequester(focusRequester) else modifier,
+            onFocused = onFocused,
+            icon = icon,
+            rawIconRes = rawIconRes
+        )
+        return
+    }
     var isFocused by remember { mutableStateOf(false) }
     val zen = isFlatSettingsStyle()
     val railShape = if (zen) SettingsZenRowShape else RoundedCornerShape(SettingsPillRadius)
@@ -566,6 +609,7 @@ internal fun SettingsTopBarTab(
         ),
         border = CardDefaults.border(border = Border.None, focusedBorder = Border.None),
         shape = CardDefaults.shape(RoundedCornerShape(SettingsPillRadius)),
+        bishCorner = null,
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Row(
@@ -609,6 +653,26 @@ internal fun SettingsDetailHeader(
     subtitle: String,
     modifier: Modifier = Modifier
 ) {
+    if (isBishTheme()) {
+        Column(
+            modifier = modifier.fillMaxWidth().padding(start = 2.dp, bottom = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                text = title,
+                style = bishText(26.sp, tracking = -0.03f, lineHeight = 29.sp),
+                color = NuvioTheme.colors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                style = bishText(12.sp, FontWeight.Medium, lineHeight = 16.sp),
+                color = NuvioTheme.colors.TextSecondary
+            )
+        }
+        return
+    }
     when (NuvioTheme.settingsUiStyle) {
         SettingsUiStyle.ZEN -> Column(
             modifier = modifier
@@ -669,6 +733,24 @@ internal fun SettingsGroupCard(
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    if (isBishTheme()) {
+        // Rows carry their own surface here, so the group is only a label and some spacing.
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!title.isNullOrBlank()) {
+                BishGroupLabel(text = title.uppercase(), modifier = Modifier.padding(start = 4.dp, top = 6.dp))
+            }
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = NuvioTheme.colors.TextSecondary,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+                )
+            }
+            content()
+        }
+        return
+    }
     when (NuvioTheme.settingsUiStyle) {
         SettingsUiStyle.ZEN, SettingsUiStyle.HORIZON -> Column(
             modifier = modifier
@@ -788,7 +870,7 @@ internal fun SettingsToggleRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = settingsRowTitleStyle(),
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -799,7 +881,8 @@ internal fun SettingsToggleRow(
                         Icon(
                             imageVector = titleTrailingIcon,
                             contentDescription = null,
-                            tint = titleTrailingIconTint.copy(alpha = contentAlpha),
+                            tint = (if (LocalBishFocused.current) BishPalette.ink else titleTrailingIconTint)
+                                .copy(alpha = contentAlpha),
                             modifier = Modifier.size(NuvioTheme.spacing.lg)
                         )
                     }
@@ -891,7 +974,7 @@ internal fun SettingsActionRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = settingsRowTitleStyle(),
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -902,7 +985,8 @@ internal fun SettingsActionRow(
                         Icon(
                             imageVector = titleTrailingIcon,
                             contentDescription = null,
-                            tint = titleTrailingIconTint.copy(alpha = contentAlpha),
+                            tint = (if (LocalBishFocused.current) BishPalette.ink else titleTrailingIconTint)
+                                .copy(alpha = contentAlpha),
                             modifier = Modifier.size(NuvioTheme.spacing.lg)
                         )
                     }
@@ -923,8 +1007,13 @@ internal fun SettingsActionRow(
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = valueColor.copy(alpha = contentAlpha),
+                    style = if (isBishTheme()) bishText(12.sp, FontWeight.ExtraBold) else MaterialTheme.typography.labelLarge,
+                    color = when {
+                        !isBishTheme() -> valueColor
+                        LocalBishFocused.current -> BishPalette.ink
+                        valueColor == NuvioTheme.colors.TextSecondary -> BishInk.lilac
+                        else -> valueColor
+                    }.copy(alpha = contentAlpha),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = 260.dp)
@@ -941,6 +1030,19 @@ internal fun SettingsActionRow(
         }
     }
 }
+
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+private fun choiceContainerColor(selected: Boolean): Color = when {
+    !selected -> NuvioTheme.colors.BackgroundCard
+    isBishTheme() -> NuvioTheme.colors.Selected
+    else -> NuvioTheme.colors.FocusBackground
+}
+
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+private fun choiceTitleColor(selected: Boolean): Color =
+    if (selected && !isBishTheme()) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary
 
 @Composable
 internal fun <T> SettingsSingleChoiceDialog(
@@ -994,7 +1096,7 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 this.selected = isSelected
                             },
                         colors = CardDefaults.colors(
-                            containerColor = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
+                            containerColor = choiceContainerColor(isSelected),
                             focusedContainerColor = NuvioTheme.colors.FocusBackground
                         ),
                         shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
@@ -1009,8 +1111,8 @@ internal fun <T> SettingsSingleChoiceDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = option.title,
-                                    color = if (isSelected) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = choiceTitleColor(isSelected),
+                                    style = settingsRowTitleStyle(),
                                     fontFamily = option.titleFontFamily
                                 )
                                 if (!option.description.isNullOrBlank()) {
@@ -1035,7 +1137,7 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = NuvioTheme.colors.Primary,
+                                    tint = choiceTitleColor(true),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -1114,7 +1216,7 @@ internal fun <T> SettingsMultiChoiceDialog(
                                     toggleableState = if (isSelected) ToggleableState.On else ToggleableState.Off
                                 },
                             colors = CardDefaults.colors(
-                                containerColor = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
+                                containerColor = choiceContainerColor(isSelected),
                                 focusedContainerColor = NuvioTheme.colors.FocusBackground
                             ),
                             shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
@@ -1129,8 +1231,8 @@ internal fun <T> SettingsMultiChoiceDialog(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = option.title,
-                                        color = if (isSelected) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary,
-                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = choiceTitleColor(isSelected),
+                                        style = settingsRowTitleStyle(),
                                         fontFamily = option.titleFontFamily
                                     )
                                     if (!option.description.isNullOrBlank()) {
@@ -1147,7 +1249,7 @@ internal fun <T> SettingsMultiChoiceDialog(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = NuvioTheme.colors.Primary,
+                                        tint = choiceTitleColor(true),
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -1200,8 +1302,12 @@ internal fun SettingsDialogActionButton(
         enabled = enabled,
         modifier = modifier,
         colors = ButtonDefaults.colors(
-            containerColor = if (primary) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
-            contentColor = NuvioTheme.colors.TextPrimary
+            containerColor = when {
+                primary && isBishTheme() -> NuvioTheme.colors.Secondary
+                primary -> NuvioTheme.colors.FocusBackground
+                else -> NuvioTheme.colors.BackgroundCard
+            },
+            contentColor = if (primary && isBishTheme()) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary
         )
     ) {
         Text(
@@ -1243,6 +1349,7 @@ internal fun SettingsChoiceChip(
         },
         colors = CardDefaults.colors(
             containerColor = when {
+                isBishTheme() -> if (selected) NuvioTheme.colors.Selected else NuvioTheme.colors.BackgroundCard
                 zen && selected -> NuvioTheme.colors.Secondary.copy(alpha = 0.18f)
                 zen -> Color.Transparent
                 selected -> NuvioTheme.colors.FocusRing.copy(alpha = 0.2f)
@@ -1254,7 +1361,10 @@ internal fun SettingsChoiceChip(
                 else -> NuvioTheme.colors.Background
             }
         ),
-        border = if (zen) {
+        bishCorner = null,
+        border = if (isBishTheme()) {
+            CardDefaults.border(border = Border.None, focusedBorder = Border.None)
+        } else if (zen) {
             CardDefaults.border(
                 border = if (selected) Border(
                     border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Secondary.copy(alpha = 0.6f)),
@@ -1296,6 +1406,10 @@ internal fun SettingsTogglePill(
     checked: Boolean,
     enabled: Boolean
 ) {
+    if (isBishTheme()) {
+        BishToggle(checked = checked, enabled = enabled)
+        return
+    }
     val alpha = if (enabled) 1f else 0.35f
     val zen = isFlatSettingsStyle()
     val trackColor = when {
@@ -1323,5 +1437,101 @@ internal fun SettingsTogglePill(
                 .clip(CircleShape)
                 .background(knobColor)
         )
+    }
+}
+
+/** Icon colours down the settings list. Yellow is left out because it marks focus. */
+internal val BishTileColors = listOf(
+    BishPalette.teal,
+    BishPalette.lime,
+    BishPalette.pink,
+    BishPalette.orange,
+    BishInk.lilac
+)
+
+/** A small coloured square behind an icon; it turns ink with a yellow icon on a focused row. */
+@Composable
+internal fun BishIconTile(
+    colorIndex: Int,
+    modifier: Modifier = Modifier,
+    size: Dp = 32.dp,
+    icon: @Composable (tint: Color) -> Unit
+) {
+    val focused = LocalBishFocused.current
+    Box(
+        modifier = modifier
+            .size(size)
+            .background(
+                if (focused) BishPalette.ink else BishTileColors[Math.floorMod(colorIndex, BishTileColors.size)],
+                RoundedCornerShape(8.dp)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        icon(if (focused) BishPalette.yellow else BishPalette.ink)
+    }
+}
+
+@Composable
+private fun BishSettingsRailButton(
+    title: String,
+    isSelected: Boolean,
+    showSelected: Boolean,
+    accentIndex: Int,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    onFocused: () -> Unit,
+    icon: ImageVector?,
+    rawIconRes: Int?
+) {
+    var isFocused by remember { mutableStateOf(false) }
+    Card(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .onFocusChanged { state ->
+                val nowFocused = state.isFocused
+                if (isFocused != nowFocused) {
+                    isFocused = nowFocused
+                    if (nowFocused) onFocused()
+                }
+            }
+            .semantics {
+                contentDescription = title
+                role = Role.Tab
+                this.selected = isSelected
+            },
+        colors = CardDefaults.colors(
+            containerColor = if (showSelected) NuvioTheme.colors.Selected else Color.Transparent
+        ),
+        border = CardDefaults.border(border = Border.None, focusedBorder = Border.None)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
+            BishIconTile(colorIndex = accentIndex, size = 26.dp) { tint ->
+                if (rawIconRes != null) {
+                    Image(
+                        painter = rememberRawSvgPainter(rawIconRes),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        contentScale = ContentScale.Fit,
+                        colorFilter = ColorFilter.tint(tint)
+                    )
+                } else if (icon != null) {
+                    Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+                }
+            }
+            FocusMarqueeText(
+                text = title,
+                focused = isFocused,
+                modifier = Modifier.clearAndSetSemantics {},
+                style = bishText(13.5.sp, FontWeight.Bold),
+                color = if (showSelected || isFocused) NuvioTheme.colors.TextPrimary else BishInk.soft
+            )
+        }
     }
 }

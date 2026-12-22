@@ -5,36 +5,124 @@ sleep 10
 open stremio://10.0.2.2:7000/manifest.json
 sleep 6
 key DPAD_CENTER
+sleep 6
+key DPAD_LEFT DPAD_LEFT DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot sidebar
+key DPAD_CENTER
+sleep 4
+shot settings
+key DPAD_DOWN DPAD_DOWN
+sleep 2
+shot settings_rail
+key DPAD_RIGHT
+sleep 2
+shot settings_detail
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot settings_detail_down
+key BACK
+sleep 1
+key DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot settings_layout
+key BACK
+sleep 1
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot settings_playback
+key DPAD_CENTER
+sleep 2
+shot settings_playback_ok
+key BACK
+sleep 1
+key BACK
+sleep 1
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot settings_advanced
+key DPAD_CENTER
+sleep 2
+shot settings_dialog
+key BACK
+sleep 1
+key BACK
+sleep 1
+key DPAD_UP DPAD_UP DPAD_UP DPAD_UP
+sleep 1
+key DPAD_RIGHT
+sleep 2
+shot settings_discovery
+key DPAD_CENTER
 sleep 5
+shot addons
+key DPAD_DOWN DPAD_DOWN DPAD_DOWN
+sleep 1
+shot addons_down
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+key DPAD_RIGHT
+sleep 1
+shot addons_buttons
+key DPAD_CENTER
+sleep 2
+shot addons_remove
+key BACK
+sleep 1
 open nuvio://series/tt0903747
 sleep 14
 key DPAD_CENTER
 sleep 10
-key DPAD_LEFT DPAD_RIGHT
-sleep 1
-shot streams_4k
-key DPAD_CENTER
-sleep 1
-shot streams_4k_list
 key DPAD_CENTER
 sleep 14
-key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
-shot seek_skip
+key DPAD_CENTER
+sleep 1
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+sleep 3
+shot subs
+key DPAD_DOWN
+sleep 1
 key DPAD_CENTER
 sleep 2
-shot after_skip
+shot subs_options
+key DPAD_CENTER
+sleep 2
+key DPAD_RIGHT
+sleep 2
+shot subs_style
+key BACK
+sleep 2
 key DPAD_CENTER
 sleep 1
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+sleep 3
+shot audio
+key DPAD_RIGHT
+sleep 1
+shot audio_controls
+key BACK
+sleep 2
 key DPAD_CENTER
 sleep 1
-key DPAD_RIGHT
-key DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER DPAD_CENTER
-shot late_controls
-sleep 7
-shot end_prompt
-key DPAD_RIGHT
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+sleep 4
+shot sources
+key BACK
+sleep 2
+key DPAD_CENTER
 sleep 1
-shot end_prompt_no
-key DPAD_LEFT DPAD_CENTER
-sleep 12
-shot next_episode
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+sleep 4
+shot episodes
+key DPAD_DOWN
+sleep 1
+shot episodes_down
+key DPAD_UP DPAD_UP DPAD_UP
+sleep 2
+shot episodes_seasons

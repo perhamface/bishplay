@@ -3683,4 +3683,16 @@
     <string name="bish_audio_with" translatable="false">AUDIO · %1$s</string>
     <string name="bish_source_with" translatable="false">SOURCE · %1$s</string>
     <string name="bish_episodes" translatable="false">EPISODES</string>
+    <string name="bish_your" translatable="false">YOUR</string>
+    <string name="bish_settings_word" translatable="false">SETTINGS</string>
+    <string name="bish_addons_word" translatable="false">ADDONS</string>
+    <string name="bish_plugins_word" translatable="false">PLUGINS</string>
+    <string name="bish_catalogs_word" translatable="false">CATALOGUES</string>
+    <string name="bish_pick" translatable="false">PICK</string>
+    <string name="bish_pick_an" translatable="false">PICK AN</string>
+    <string name="bish_subtitles_word" translatable="false">SUBTITLES</string>
+    <string name="bish_episode_word" translatable="false">EPISODE</string>
+    <string name="bish_chapter_word" translatable="false">CHAPTER</string>
+    <string name="bish_speed_word" translatable="false">SPEED</string>
+    <string name="bish_now_playing" translatable="false">NOW PLAYING</string>
 </resources>

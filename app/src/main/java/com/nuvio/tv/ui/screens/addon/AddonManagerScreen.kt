@@ -1,5 +1,19 @@
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.ui.components.bish.BishGroupLabel
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.BishTag
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
+import com.nuvio.tv.ui.screens.settings.BishIconTile
+import com.nuvio.tv.ui.screens.settings.BishTileColors
+import coil3.compose.AsyncImage
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -86,15 +100,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.components.bish.BishAwareButton as Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
-import androidx.tv.material3.Switch
+import com.nuvio.tv.ui.components.bish.BishAwareSurface as Surface
+import com.nuvio.tv.ui.components.bish.BishAwareSwitch as Switch
 import androidx.tv.material3.SwitchDefaults
 import androidx.tv.material3.Text
 import com.nuvio.tv.domain.model.Addon
@@ -435,11 +449,13 @@ fun AddonManagerScreen(
     }
     val addonOrderMovingIndex = uiState.movingAddonKey?.let(addonOrderKeys::indexOf) ?: -1
     val canReorderAddons = !viewModel.isReadOnly && !isEssential && addonOrderKeys.size > 1
+    val isBish = isBishTheme()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
+            .bishTopStripe(isBish)
     ) {
         TvReorderList(
             items = addonRows,
@@ -456,12 +472,21 @@ fun AddonManagerScreen(
             scrollState = addonOrderScrollState,
             contentPadding = PaddingValues(horizontal = 36.dp, vertical = 28.dp),
             header = {
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Text(
-                text = stringResource(R.string.addon_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = if (showBuiltInHeader) NuvioTheme.colors.TextPrimary else Color.Transparent
-            )
+                Column(verticalArrangement = Arrangement.spacedBy(if (isBish) 12.dp else 20.dp)) {
+            if (isBish) {
+                BishMenuHeading(
+                    lead = stringResource(R.string.bish_your),
+                    word = stringResource(R.string.bish_addons_word),
+                    color = BishPalette.lime,
+                    modifier = Modifier.padding(start = 2.dp, bottom = 4.dp)
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.addon_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = if (showBuiltInHeader) NuvioTheme.colors.TextPrimary else Color.Transparent
+                )
+            }
 
             if (viewModel.isReadOnly) {
                     Card(
@@ -483,10 +508,12 @@ fun AddonManagerScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateContentSize(),
-                        colors = CardDefaults.cardColors(containerColor = NuvioTheme.colors.BackgroundCard),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isBish) NuvioTheme.colors.BackgroundElevated else NuvioTheme.colors.BackgroundCard
+                        ),
                         shape = RoundedCornerShape(NuvioTheme.radii.md)
                     ) {
-                        Column(modifier = Modifier.padding(20.dp)) {
+                        Column(modifier = Modifier.padding(if (isBish) 14.dp else 20.dp)) {
                             Text(
                                 text = stringResource(R.string.addon_install_title),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Content),
@@ -505,7 +532,7 @@ fun AddonManagerScreen(
                                         .weight(1f)
                                         .focusRequester(surfaceFocusRequester),
                                     colors = ClickableSurfaceDefaults.colors(
-                                        containerColor = NuvioTheme.colors.BackgroundElevated,
+                                        containerColor = if (isBish) NuvioTheme.colors.BackgroundCard else NuvioTheme.colors.BackgroundElevated,
                                         focusedContainerColor = NuvioTheme.colors.BackgroundElevated
                                     ),
                                     border = ClickableSurfaceDefaults.border(
@@ -580,8 +607,8 @@ fun AddonManagerScreen(
                                         .focusRequester(installButtonFocusRequester)
                                         .semantics { role = Role.Button },
                                     colors = ButtonDefaults.colors(
-                                        containerColor = NuvioTheme.colors.BackgroundCard,
-                                        contentColor = NuvioTheme.colors.TextPrimary,
+                                        containerColor = if (isBish) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundCard,
+                                        contentColor = if (isBish) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
                                         focusedContainerColor = NuvioTheme.colors.FocusBackground,
                                         focusedContentColor = NuvioTheme.colors.Primary
                                     ),
@@ -647,11 +674,18 @@ fun AddonManagerScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = stringResource(R.string.addon_installed_section),
-                            style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content),
-                            color = NuvioTheme.colors.TextPrimary,
-                        )
+                        if (isBish) {
+                            BishGroupLabel(
+                                text = stringResource(R.string.addon_installed_section).uppercase(),
+                                modifier = Modifier.padding(start = 4.dp, top = 10.dp)
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.addon_installed_section),
+                                style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content),
+                                color = NuvioTheme.colors.TextPrimary,
+                            )
+                        }
                         Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
                         if (uiState.isLoading && uiState.installedAddons.isEmpty()) {
                             LoadingIndicator(modifier = Modifier.height(NuvioTheme.spacing.xl))
@@ -665,7 +699,7 @@ fun AddonManagerScreen(
                             color = NuvioTheme.colors.TextSecondary
                         )
                     }
-                    Spacer(modifier = Modifier.height(20.dp))
+                    if (!isBish) Spacer(modifier = Modifier.height(20.dp))
                 }
             },
         ) { row, isMoving, onStartMove, onConfirmMove ->
@@ -877,7 +911,7 @@ private fun ManageFromPhoneCard(
             }
             .semantics { role = Role.Button },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = if (isBishTheme()) NuvioTheme.colors.BackgroundElevated else NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
@@ -892,17 +926,12 @@ private fun ManageFromPhoneCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(if (isBishTheme()) 12.dp else 20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.QrCode2,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = if (isFocused) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary
-                )
+                AddonEntryIcon(Icons.Default.QrCode2, colorIndex = 0, isFocused = isFocused)
                 Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))
                 Column {
                     Text(
@@ -943,7 +972,7 @@ private fun RefreshAddonsEntryCard(
             .onFocusChanged { isFocused = it.isFocused }
             .semantics { role = Role.Button },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = if (isBishTheme()) NuvioTheme.colors.BackgroundElevated else NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
@@ -958,17 +987,12 @@ private fun RefreshAddonsEntryCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(if (isBishTheme()) 12.dp else 20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = if (isFocused) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary
-                )
+                AddonEntryIcon(Icons.Default.Refresh, colorIndex = 3, isFocused = isFocused)
                 Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))
                 Column {
                     Text(
@@ -1081,6 +1105,7 @@ internal fun QrCodeOverlay(
                     )
                 ),
                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                bishCorner = null,
                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
             ) {
                 Row(
@@ -1346,7 +1371,8 @@ internal fun ConfirmAddonChangesDialog(
                                     shape = RoundedCornerShape(50)
                                 )
                             ),
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                            bishCorner = null
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
@@ -1382,7 +1408,8 @@ internal fun ConfirmAddonChangesDialog(
                                     shape = RoundedCornerShape(50)
                                 )
                             ),
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+                            bishCorner = null
                         ) {
                             Text(
                                 text = stringResource(R.string.addon_confirm_confirm),
@@ -1441,6 +1468,8 @@ private fun AddonCard(
         val cardColor by animateColorAsState(
             targetValue = if (isMoving) {
                 NuvioTheme.colors.FocusBackground
+            } else if (isBishTheme()) {
+                NuvioTheme.colors.BackgroundElevated
             } else {
                 NuvioTheme.colors.BackgroundCard
             },
@@ -1498,16 +1527,21 @@ private fun AddonCardContent(
     toggleFocusRequester: FocusRequester? = null,
     removeFocusRequester: FocusRequester? = null
 ) {
-    Column(modifier = Modifier.padding(20.dp)) {
+    val isBish = isBishTheme()
+    Column(modifier = Modifier.padding(if (isBish) 14.dp else 20.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (isBish) {
+                AddonLogoTile(addon = addon, modifier = Modifier.padding(end = 14.dp))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = addon.displayName,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Content),
+                    style = (if (isBish) bishText(16.sp, FontWeight.ExtraBold) else MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                        .copy(textDirection = TextDirection.Content),
                     color = NuvioTheme.colors.TextPrimary,
                 )
                 Row(
@@ -1521,7 +1555,15 @@ private fun AddonCardContent(
                             color = NuvioTheme.colors.TextSecondary
                         )
                     }
-                    if (!addon.enabled) {
+                    if (!addon.enabled && isBish) {
+                        BishTag(
+                            text = stringResource(R.string.addons_badge_disabled).uppercase(),
+                            background = BishPalette.orange,
+                            color = BishPalette.ink,
+                            height = 16.dp,
+                            fontSize = 8.5.sp
+                        )
+                    } else if (!addon.enabled) {
                         Text(
                             text = stringResource(R.string.addons_badge_disabled),
                             style = MaterialTheme.typography.labelSmall,
@@ -1588,7 +1630,9 @@ private fun AddonCardContent(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     textDirection = (addon.description ?: "").contentTextDirection()
                 ),
-                color = NuvioTheme.colors.TextSecondary
+                color = NuvioTheme.colors.TextSecondary,
+                maxLines = if (isBish) 2 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
@@ -1629,6 +1673,7 @@ private fun AddonEnabledToggle(
             )
         ),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+        bishCorner = null,
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Box(
@@ -1699,7 +1744,11 @@ private fun BuiltInUsenetCard(
 ) {
     val title = customName.ifBlank { stringResource(R.string.usenet_builtin_addon_title) }
     val cardColor by animateColorAsState(
-        targetValue = if (isMoving) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
+        targetValue = when {
+            isMoving -> NuvioTheme.colors.FocusBackground
+            isBishTheme() -> NuvioTheme.colors.BackgroundElevated
+            else -> NuvioTheme.colors.BackgroundCard
+        },
         animationSpec = com.nuvio.tv.ui.theme.NuvioMotion.focusTween(),
         label = "builtInUsenetCardColor",
     )
@@ -1759,5 +1808,49 @@ private fun BuiltInUsenetCard(
                 color = NuvioTheme.colors.TextSecondary
             )
         }
+    }
+}
+
+@Composable
+private fun AddonEntryIcon(icon: ImageVector, colorIndex: Int, isFocused: Boolean) {
+    if (isBishTheme()) {
+        BishIconTile(colorIndex = colorIndex, size = 38.dp) { tint ->
+            Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        }
+    } else {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(28.dp),
+            tint = if (isFocused) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary
+        )
+    }
+}
+
+/** The addon's own logo, or its initial on a coloured tile when it has none. */
+@Composable
+private fun AddonLogoTile(addon: Addon, modifier: Modifier = Modifier) {
+    val colorIndex = Math.floorMod(addon.id.hashCode(), BishTileColors.size)
+    var logoFailed by remember(addon.logo) { mutableStateOf(false) }
+    if (addon.logo.isNullOrBlank() || logoFailed) {
+        BishIconTile(colorIndex = colorIndex, size = 42.dp, modifier = modifier) { tint ->
+            Text(
+                text = addon.displayName.trim().firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "+",
+                style = bishText(20.sp),
+                color = tint
+            )
+        }
+    } else {
+        AsyncImage(
+            model = addon.logo,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            onError = { logoFailed = true },
+            modifier = modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(NuvioTheme.colors.BackgroundCard)
+                .padding(4.dp)
+        )
     }
 }

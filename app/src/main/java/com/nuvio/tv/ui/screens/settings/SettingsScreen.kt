@@ -2,6 +2,11 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.ui.unit.sp
+import com.nuvio.tv.ui.theme.BishPalette
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.screens.party.PartySettingsContent
 import com.nuvio.tv.ui.screens.party.PartyViewModel
@@ -420,10 +425,12 @@ fun SettingsScreen(
         pendingContentFocusCategory = null
     }
 
+    val isBish = isBishTheme()
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
+            .bishTopStripe(isBish)
             .padding(
                 start = NuvioTheme.spacing.xxl,
                 end = NuvioTheme.spacing.xxl,
@@ -520,7 +527,7 @@ fun SettingsScreen(
                                     )
                                     .graphicsLayer { alpha = pillAlpha }
                                     .clip(RoundedCornerShape(SettingsPillRadius))
-                                    .background(NuvioTheme.colors.Secondary)
+                                    .background(if (isBish) BishPalette.yellow else NuvioTheme.colors.Secondary)
                             )
                         }
                         LazyRow(
@@ -694,6 +701,16 @@ fun SettingsScreen(
                         .width(220.dp)
                         .fillMaxHeight()
                 ) {
+                    if (isBish) {
+                        BishMenuHeading(
+                            lead = stringResource(R.string.bish_your),
+                            word = stringResource(R.string.bish_settings_word),
+                            color = BishPalette.pink,
+                            size = 22.sp,
+                            modifier = Modifier.padding(start = 6.dp)
+                        )
+                    }
+                    Box(modifier = Modifier.fillMaxSize().padding(top = if (isBish) 50.dp else 0.dp)) {
                     LazyColumn(
                         state = railListState,
                         modifier = Modifier
@@ -747,7 +764,11 @@ fun SettingsScreen(
                                     false
                                 }
                             },
-                        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
+                        verticalArrangement = if (isBish) {
+                            Arrangement.spacedBy(3.dp)
+                        } else {
+                            Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
+                        }
                     ) {
                         itemsIndexed(
                             items = visibleSections,
@@ -780,6 +801,7 @@ fun SettingsScreen(
                                     isSelected = selectedCategory == section.category,
                                     focusRequester = railFocusRequesters[section.category],
                                     onClick = { onSectionClick(section) },
+                                    accentIndex = index,
                                     suppressSelectedVisual = railHadFocus
                                         && focusedTabCategory != null
                                         && focusedTabCategory != section.category
@@ -788,6 +810,7 @@ fun SettingsScreen(
                         }
                     }
                     SettingsVerticalScrollIndicators(state = railListState)
+                    }
                 }
 
                 Box(

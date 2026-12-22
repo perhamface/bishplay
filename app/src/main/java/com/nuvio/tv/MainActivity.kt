@@ -1,5 +1,6 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.components.bish.BishMenuTheme
 import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
 import android.content.Intent
@@ -959,13 +960,15 @@ open class MainActivity : ComponentActivity() {
 
                     if (needsEssentialAddonSetup) {
                         startupDestination = StartupDestination.Setup
-                        EssentialAddonSetupScreen(
-                            onSkip = {
-                                lifecycleScope.launch {
-                                    experienceModeDataStore.setAddonSetupSkipped(true)
+                        BishMenuTheme {
+                            EssentialAddonSetupScreen(
+                                onSkip = {
+                                    lifecycleScope.launch {
+                                        experienceModeDataStore.setAddonSetupSkipped(true)
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     } else {
                     val sidebarCollapsed = mainUiPrefs.sidebarCollapsed
                     val modernSidebarEnabled = mainUiPrefs.modernSidebarEnabled

@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.bish.BishGroupLabel
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.components.bish.BishAwareButton as Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -95,12 +97,16 @@ internal fun SettingsSectionLabel(
             ),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
     ) {
-        Text(
-            text = text.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            letterSpacing = 1.2.sp,
-            color = NuvioTheme.colors.TextTertiary
-        )
+        if (isBishTheme()) {
+            BishGroupLabel(text = text.uppercase())
+        } else {
+            Text(
+                text = text.uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 1.2.sp,
+                color = NuvioTheme.colors.TextTertiary
+            )
+        }
         if (!description.isNullOrBlank()) {
             Text(
                 text = description,
@@ -141,7 +147,12 @@ internal fun SettingsRailDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = SettingsRowContentInset, end = SettingsRowContentInset, bottom = 10.dp)
+            .padding(
+                start = SettingsRowContentInset,
+                end = SettingsRowContentInset,
+                top = if (isBishTheme()) 5.dp else 0.dp,
+                bottom = if (isBishTheme()) 8.dp else 10.dp
+            )
             .height(NuvioTheme.spacing.hairline)
             .background(NuvioTheme.colors.Border)
     )
@@ -172,7 +183,7 @@ internal fun SettingsResetButton(
         modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() },
         shape = ButtonDefaults.shape(shape = shape),
         colors = ButtonDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = if (isBishTheme()) NuvioTheme.colors.BackgroundCard else NuvioTheme.colors.Background,
             focusedContainerColor = if (flat) settingsFocusFillColor() else NuvioTheme.colors.Background
         ),
         border = if (flat) {

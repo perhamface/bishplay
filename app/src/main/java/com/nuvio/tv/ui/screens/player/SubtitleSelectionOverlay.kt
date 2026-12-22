@@ -2,6 +2,15 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.BishGroupLabel
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.bishText
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -72,12 +81,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.Border
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
-import androidx.tv.material3.IconButton
+import com.nuvio.tv.ui.components.bish.BishAwareIconButton as IconButton
 import androidx.tv.material3.IconButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -498,12 +507,21 @@ internal fun SubtitleSelectionOverlay(
         }
 
         Column(verticalArrangement = Arrangement.Bottom) {
-            Text(
-                text = stringResource(R.string.subtitle_dialog_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
-                modifier = Modifier.padding(bottom = NuvioTheme.spacing.md)
-            )
+            if (isBishTheme()) {
+                BishMenuHeading(
+                    lead = stringResource(R.string.bish_pick),
+                    word = stringResource(R.string.bish_subtitles_word),
+                    color = BishPalette.lime,
+                    modifier = Modifier.padding(bottom = NuvioTheme.spacing.lg)
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.subtitle_dialog_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = NuvioTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(bottom = NuvioTheme.spacing.md)
+                )
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 SubtitleLanguageRail(
@@ -923,12 +941,12 @@ private fun SubtitleStyleRail(
                         Text(
                             text = stringResource(R.string.subtitle_tab_delay),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White
+                            color = NuvioTheme.colors.TextPrimary
                         )
                         Text(
                             text = formatSubtitleDelay(subtitleDelayMs).keepLtr(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.7f)
+                            color = NuvioTheme.colors.TextPrimary.copy(alpha = 0.7f)
                         )
                     }
                 }
@@ -1169,7 +1187,7 @@ private fun SubtitleStyleRail(
                     Text(
                         text = stringResource(R.string.subtitle_reset_defaults),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = NuvioTheme.colors.TextPrimary,
                         modifier = Modifier.padding(horizontal = NuvioTheme.spacing.md, vertical = 10.dp)
                     )
                 }
@@ -1189,11 +1207,15 @@ private fun RailColumn(
         modifier = modifier.width(width),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = NuvioTheme.colors.TextTertiary
-        )
+        if (isBishTheme()) {
+            BishGroupLabel(text = title.uppercase(), modifier = Modifier.padding(start = 4.dp))
+        } else {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = NuvioTheme.colors.TextTertiary
+            )
+        }
         content()
     }
 }
@@ -1207,7 +1229,6 @@ private fun SubtitleLanguageCard(
     onMoveRight: (() -> Unit)?,
     onFocused: () -> Unit
 ) {
-    val textColor = if (isSelected) NuvioTheme.colors.OnSecondary else Color.White
     val isRtl = isRtlLayout()
     val moveToOptionsKey = if (isRtl) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
 
@@ -1261,8 +1282,8 @@ private fun SubtitleLanguageCard(
         ) {
             Text(
                 text = item.label,
-                style = MaterialTheme.typography.bodyLarge,
-                color = textColor,
+                style = overlayTitleStyle(),
+                color = overlayTextColor(isSelected),
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
@@ -1285,12 +1306,6 @@ private fun SubtitleOptionCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
-    val titleColor = if (item.isSelected) NuvioTheme.colors.OnSecondary else Color.White
-    val metaColor = if (item.isSelected) {
-        NuvioTheme.colors.OnSecondary.copy(alpha = 0.72f)
-    } else {
-        NuvioTheme.colors.TextTertiary
-    }
     val isRtl = isRtlLayout()
     val moveLeftKey = if (isRtl) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT
     val moveRightKey = if (isRtl) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
@@ -1376,8 +1391,8 @@ private fun SubtitleOptionCard(
                 ) {
                     Text(
                         text = item.title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = titleColor,
+                        style = overlayTitleStyle(),
+                        color = overlayTextColor(item.isSelected),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -1390,7 +1405,11 @@ private fun SubtitleOptionCard(
                     Text(
                         text = item.meta,
                         style = MaterialTheme.typography.bodySmall,
-                        color = metaColor,
+                        color = when {
+                            isBishTheme() -> NuvioTheme.colors.TextSecondary
+                            item.isSelected -> NuvioTheme.colors.OnSecondary.copy(alpha = 0.72f)
+                            else -> NuvioTheme.colors.TextTertiary
+                        },
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1400,7 +1419,7 @@ private fun SubtitleOptionCard(
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
-                    tint = NuvioTheme.colors.OnSecondary
+                    tint = overlayTextColor(true)
                 )
             }
         }
@@ -1415,7 +1434,9 @@ private fun CountBadge(
     Box(
         modifier = Modifier
             .background(
-                color = if (selected) {
+                color = if (isBishTheme()) {
+                    NuvioTheme.colors.FocusBackground
+                } else if (selected) {
                     Color.White.copy(alpha = 0.18f)
                 } else {
                     NuvioTheme.colors.Secondary.copy(alpha = 0.85f)
@@ -1427,7 +1448,7 @@ private fun CountBadge(
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.labelSmall,
-            color = if (selected) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.OnSecondary
+            color = if (isBishTheme()) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
         )
     }
 }
@@ -1437,7 +1458,9 @@ private fun SourceChip(label: String, selected: Boolean = false, modifier: Modif
     Box(
         modifier = modifier
             .background(
-                if (selected) {
+                if (isBishTheme()) {
+                    NuvioTheme.colors.FocusBackground
+                } else if (selected) {
                     NuvioTheme.colors.OnSecondary.copy(alpha = 0.14f)
                 } else {
                     Color.White.copy(alpha = 0.08f)
@@ -1445,7 +1468,7 @@ private fun SourceChip(label: String, selected: Boolean = false, modifier: Modif
                 RoundedCornerShape(999.dp)
             )
             .then(
-                if (selected) {
+                if (selected && !isBishTheme()) {
                     Modifier.border(
                         width = NuvioTheme.spacing.hairline,
                         color = NuvioTheme.colors.OnSecondary.copy(alpha = 0.22f),
@@ -1460,7 +1483,9 @@ private fun SourceChip(label: String, selected: Boolean = false, modifier: Modif
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = if (selected) {
+            color = if (isBishTheme()) {
+                NuvioTheme.colors.TextPrimary
+            } else if (selected) {
                 NuvioTheme.colors.OnSecondary.copy(alpha = 0.9f)
             } else {
                 Color.White.copy(alpha = 0.78f)
@@ -1476,7 +1501,9 @@ private fun SubtitleFormatBadge(label: String, selected: Boolean) {
     Box(
         modifier = Modifier
             .background(
-                if (selected) {
+                if (isBishTheme()) {
+                    NuvioTheme.colors.FocusBackground
+                } else if (selected) {
                     NuvioTheme.colors.OnSecondary.copy(alpha = 0.14f)
                 } else {
                     Color.White.copy(alpha = 0.08f)
@@ -1488,7 +1515,9 @@ private fun SubtitleFormatBadge(label: String, selected: Boolean) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = if (selected) {
+            color = if (isBishTheme()) {
+                NuvioTheme.colors.TextPrimary
+            } else if (selected) {
                 NuvioTheme.colors.OnSecondary.copy(alpha = 0.9f)
             } else {
                 Color.White.copy(alpha = 0.78f)
@@ -1539,7 +1568,7 @@ internal fun OverlaySectionCard(
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.White
+            color = NuvioTheme.colors.TextPrimary
         )
         content()
     }
@@ -1582,7 +1611,7 @@ internal fun StepperRow(
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
+                color = NuvioTheme.colors.TextPrimary,
                 fontFamily = valueFontFamily,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1637,7 +1666,7 @@ private fun StepperButton(
                 }
             }
             .then(
-                if (isFocused) {
+                if (isFocused && !isBishTheme()) {
                     Modifier.border(
                         NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                         RoundedCornerShape(NuvioTheme.radii.md)
@@ -1733,14 +1762,15 @@ internal fun ToggleChip(
                 }
                 .then(switchSemantics)
         },
-        colors = overlayCardColors(selected = isEnabled),
+        colors = overlayToggleColors(isEnabled),
         shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+        bishCorner = null,
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isEnabled) NuvioTheme.colors.OnSecondary else Color.White,
+            color = overlayToggleTextColor(isEnabled),
             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.sm)
         )
     }
@@ -1824,6 +1854,7 @@ private fun ColorChip(
             }
             .then(
                 when {
+                    isFocused && isBishTheme() -> Modifier.border(3.dp, BishPalette.yellow, CircleShape)
                     isSelected -> Modifier.border(NuvioTheme.spacing.xxs, Color.White, CircleShape)
                     isFocused -> Modifier.border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), CircleShape)
                     else -> Modifier
@@ -1835,15 +1866,20 @@ private fun ColorChip(
                     onFocused?.invoke(focusKey)
                 }
             },
-        shape = CardDefaults.shape(CircleShape)
-        ,
+        shape = CardDefaults.shape(CircleShape),
+        bishCorner = null,
+        bishFill = false,
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {}
 }
 
 @Composable
-private fun overlayCardColors(selected: Boolean) = CardDefaults.colors(
-    containerColor = if (selected) NuvioTheme.colors.Secondary else Color.Transparent,
+internal fun overlayCardColors(selected: Boolean) = CardDefaults.colors(
+    containerColor = when {
+        isBishTheme() -> if (selected) NuvioTheme.colors.Selected else NuvioTheme.colors.BackgroundElevated
+        selected -> NuvioTheme.colors.Secondary
+        else -> Color.Transparent
+    },
     focusedContainerColor = if (selected) NuvioTheme.colors.Secondary else Color.Transparent
 )
 
@@ -2306,3 +2342,31 @@ private fun formatSubtitleDelay(delayMs: Int): String {
         else -> "0ms"
     }
 }
+
+/** On/off options in the player menus: lime when on in bishPLAY. */
+@Composable
+internal fun overlayToggleColors(on: Boolean) = if (isBishTheme()) {
+    CardDefaults.colors(containerColor = if (on) BishPalette.lime else NuvioTheme.colors.BackgroundCard)
+} else {
+    overlayCardColors(selected = on)
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun overlayToggleTextColor(on: Boolean): Color = when {
+    isBishTheme() && on -> BishPalette.ink
+    else -> overlayTextColor(on)
+}
+
+/** Text on a player menu row. Read it inside the row, where focus has already changed the colours. */
+@Composable
+@ReadOnlyComposable
+internal fun overlayTextColor(selected: Boolean): Color = when {
+    isBishTheme() -> NuvioTheme.colors.TextPrimary
+    selected -> NuvioTheme.colors.OnSecondary
+    else -> Color.White
+}
+
+@Composable
+internal fun overlayTitleStyle(): TextStyle =
+    if (isBishTheme()) bishText(14.sp, FontWeight.Bold) else MaterialTheme.typography.bodyLarge

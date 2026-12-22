@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.keepLtr
@@ -51,7 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -218,7 +219,7 @@ private fun SliderSettingsItemLayout(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = settingsRowTitleStyle(),
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -239,7 +240,7 @@ private fun SliderSettingsItemLayout(
 
                 Text(
                     text = valueText.keepLtr(),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = settingsRowTitleStyle(),
                     color = NuvioTheme.colors.Primary.copy(alpha = contentAlpha)
                 )
             }
@@ -271,14 +272,17 @@ private fun SliderSettingsItemLayout(
                         .weight(1f)
                         .height(NuvioTheme.spacing.sm)
                         .clip(RoundedCornerShape(NuvioTheme.radii.xs))
-                        .background(NuvioTheme.colors.BackgroundElevated)
+                        .background(if (isBishTheme()) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundElevated)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(progressFraction.coerceIn(0f, 1f))
                             .height(NuvioTheme.spacing.sm)
                             .clip(RoundedCornerShape(NuvioTheme.radii.xs))
-                            .background(NuvioTheme.colors.Primary.copy(alpha = contentAlpha))
+                            .background(
+                                (if (isBishTheme()) NuvioTheme.colors.Secondary else NuvioTheme.colors.Primary)
+                                    .copy(alpha = contentAlpha)
+                            )
                     )
                 }
 
@@ -332,6 +336,7 @@ private fun SliderStepButton(
             )
         },
         shape = CardDefaults.shape(shape = CircleShape),
+        bishCorner = null,
         scale = CardDefaults.scale(focusedScale = 1.1f)
     ) {
         Box(
@@ -386,7 +391,7 @@ internal fun ColorSettingsItem(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = settingsRowTitleStyle(),
                 color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

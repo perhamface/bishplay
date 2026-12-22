@@ -5,6 +5,13 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.bish.BishTag
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.sp
+import com.nuvio.tv.ui.components.bish.BishMenuHeading
+import com.nuvio.tv.ui.components.bish.bishTopStripe
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -63,7 +70,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.tv.material3.Border
 import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Card
+import com.nuvio.tv.ui.components.bish.BishAwareCard as Card
 import androidx.tv.material3.CardDefaults
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.Video
@@ -128,7 +135,8 @@ internal fun EpisodesSidePanel(
             .fillMaxHeight()
             .width(520.dp)
             .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
-            .background(NuvioTheme.colors.BackgroundElevated)
+            .background(if (isBishTheme()) NuvioTheme.colors.Background else NuvioTheme.colors.BackgroundElevated)
+            .bishTopStripe(isBishTheme())
     ) {
         Column(modifier = Modifier.padding(NuvioTheme.spacing.xl)) {
                 Row(
@@ -136,11 +144,19 @@ internal fun EpisodesSidePanel(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = if (uiState.showEpisodeStreams) stringResource(R.string.episodes_panel_streams_title) else stringResource(R.string.episodes_panel_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = NuvioTheme.colors.TextPrimary
-                    )
+                    if (isBishTheme()) {
+                        BishMenuHeading(
+                            lead = stringResource(if (uiState.showEpisodeStreams) R.string.bish_pick_a else R.string.bish_pick_an),
+                            word = stringResource(if (uiState.showEpisodeStreams) R.string.bish_source else R.string.bish_episode_word),
+                            color = if (uiState.showEpisodeStreams) BishPalette.teal else BishPalette.pink
+                        )
+                    } else {
+                        Text(
+                            text = if (uiState.showEpisodeStreams) stringResource(R.string.episodes_panel_streams_title) else stringResource(R.string.episodes_panel_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = NuvioTheme.colors.TextPrimary
+                        )
+                    }
 
                     DialogButton(
                         text = stringResource(R.string.episodes_panel_close),
@@ -745,8 +761,13 @@ private fun EpisodesSeasonTabs(
                         this.selected = isSelected
                     },
                 shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.spacing.xl)),
+                bishCorner = null,
                 colors = CardDefaults.colors(
-                    containerColor = if (isSelected) NuvioPrimitives.neutral100 else NuvioTheme.colors.BackgroundCard,
+                    containerColor = when {
+                        !isSelected -> NuvioTheme.colors.BackgroundCard
+                        isBishTheme() -> NuvioTheme.colors.Selected
+                        else -> NuvioPrimitives.neutral100
+                    },
                     focusedContainerColor = if (isSelected) Color.White else NuvioTheme.colors.Secondary
                 ),
                 border = CardDefaults.border(
@@ -765,6 +786,7 @@ private fun EpisodesSeasonTabs(
                     text = if (season == 0) stringResource(R.string.episodes_specials) else stringResource(R.string.episodes_season, season),
                     style = MaterialTheme.typography.labelLarge,
                     color = when {
+                        isBishTheme() -> if (isSelected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
                         isSelected -> Color.Black
                         isFocused -> NuvioTheme.colors.OnSecondary
                         else -> NuvioTheme.extendedColors.textSecondary
@@ -856,8 +878,9 @@ private fun EpisodeItem(
                 }
                 false
             },
+        bishCorner = 14.dp,
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = if (isBishTheme()) NuvioTheme.colors.BackgroundElevated else NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = CardDefaults.border(
@@ -903,7 +926,16 @@ private fun EpisodeItem(
                     contentScale = ContentScale.Crop
                 )
 
-                if (episodeCode != null) {
+                if (episodeCode != null && isBishTheme()) {
+                    BishTag(
+                        text = episodeCode,
+                        background = BishPalette.purple,
+                        color = BishPalette.white,
+                        tilted = true,
+                        height = 18.dp,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(7.dp)
+                    )
+                } else if (episodeCode != null) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -920,7 +952,25 @@ private fun EpisodeItem(
                     }
                 }
 
-                if (isCurrent) {
+                if (isBishTheme()) {
+                    if (isWatched && !isCurrent) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp)
+                                .size(20.dp)
+                                .background(BishPalette.lime, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                tint = BishPalette.ink,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
+                } else if (isCurrent) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -971,7 +1021,15 @@ private fun EpisodeItem(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                if (formattedDate != null) {
+                if (isCurrent && isBishTheme()) {
+                    BishTag(
+                        text = stringResource(R.string.bish_now_playing),
+                        background = if (isFocused) BishPalette.ink else BishPalette.pink,
+                        color = if (isFocused) BishPalette.yellow else BishPalette.ink,
+                        height = 18.dp,
+                        fontSize = 9.sp
+                    )
+                } else if (formattedDate != null) {
                     Text(
                         text = formattedDate,
                         style = MaterialTheme.typography.bodySmall,

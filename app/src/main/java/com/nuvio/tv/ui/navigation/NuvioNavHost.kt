@@ -56,6 +56,7 @@ import com.nuvio.tv.ui.screens.party.PartyScreen
 import com.nuvio.tv.ui.screens.plugin.PluginScreen
 import com.nuvio.tv.ui.screens.search.DiscoverScreen
 import com.nuvio.tv.ui.screens.search.SearchScreen
+import com.nuvio.tv.ui.components.bish.BishMenuTheme
 import com.nuvio.tv.ui.screens.settings.AboutScreen
 import com.nuvio.tv.ui.screens.settings.LayoutSettingsScreen
 import com.nuvio.tv.ui.screens.settings.LicensesAttributionsScreen
@@ -1395,22 +1396,24 @@ private fun PlaybackNavHost(
         }
 
         rootComposable(Screen.Settings.route) {
-            SettingsScreen(
-                showBuiltInHeader = !hideBuiltInHeaders,
-                onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
-                onNavigateToPlugins = { navController.navigate(Screen.Plugins.route) },
-                onNavigateToCatalogOrder = { navController.navigate(Screen.CatalogOrder.route) },
-                onNavigateToCollections = { navController.navigate(Screen.Collections.route) },
-                onNavigateToAuthQrSignIn = { navController.navigate(Screen.AuthQrSignIn.route) },
-                onNavigateToManageProfiles = { navController.navigate(Screen.ManageProfiles.route) },
-                onNavigateToSupportersContributors = {
-                    navController.navigate(Screen.SupportersContributors.route)
-                },
-                onNavigateToLicensesAttributions = {
-                    navController.navigate(Screen.LicensesAttributions.route)
-                },
-                onNavigateToWatchParty = { navController.navigate(Screen.WatchParty.createRoute()) }
-            )
+            BishMenuTheme {
+                SettingsScreen(
+                    showBuiltInHeader = !hideBuiltInHeaders,
+                    onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
+                    onNavigateToPlugins = { navController.navigate(Screen.Plugins.route) },
+                    onNavigateToCatalogOrder = { navController.navigate(Screen.CatalogOrder.route) },
+                    onNavigateToCollections = { navController.navigate(Screen.Collections.route) },
+                    onNavigateToAuthQrSignIn = { navController.navigate(Screen.AuthQrSignIn.route) },
+                    onNavigateToManageProfiles = { navController.navigate(Screen.ManageProfiles.route) },
+                    onNavigateToSupportersContributors = {
+                        navController.navigate(Screen.SupportersContributors.route)
+                    },
+                    onNavigateToLicensesAttributions = {
+                        navController.navigate(Screen.LicensesAttributions.route)
+                    },
+                    onNavigateToWatchParty = { navController.navigate(Screen.WatchParty.createRoute()) }
+                )
+            }
         }
 
         composable(
@@ -1438,66 +1441,84 @@ private fun PlaybackNavHost(
         }
 
         composable(Screen.Tracking.route) {
-            TrackingSettingsScreen(
-                onBackPress = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.TmdbSettings.route) {
-            TmdbSettingsScreen(
-                onBackPress = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.ThemeSettings.route) {
-            ThemeSettingsScreen(
-                onBackPress = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.PlaybackSettings.route) {
-            PlaybackSettingsScreen(
-                onBackPress = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.About.route) {
-            AboutScreen(
-                onBackPress = { navController.popBackStack() },
-                onNavigateToSupportersContributors = {
-                    navController.navigate(Screen.SupportersContributors.route)
-                },
-                onNavigateToLicensesAttributions = {
-                    navController.navigate(Screen.LicensesAttributions.route)
-                }
-            )
-        }
-
-        if (AppFeaturePolicy.supportNuvioEnabled) {
-            composable(Screen.SupportersContributors.route) {
-                SupportersContributorsScreen(
+            BishMenuTheme {
+                TrackingSettingsScreen(
                     onBackPress = { navController.popBackStack() }
                 )
             }
         }
 
+        composable(Screen.TmdbSettings.route) {
+            BishMenuTheme {
+                TmdbSettingsScreen(
+                    onBackPress = { navController.popBackStack() }
+                )
+            }
+        }
+
+        composable(Screen.ThemeSettings.route) {
+            BishMenuTheme {
+                ThemeSettingsScreen(
+                    onBackPress = { navController.popBackStack() }
+                )
+            }
+        }
+
+        composable(Screen.PlaybackSettings.route) {
+            BishMenuTheme {
+                PlaybackSettingsScreen(
+                    onBackPress = { navController.popBackStack() }
+                )
+            }
+        }
+
+        composable(Screen.About.route) {
+            BishMenuTheme {
+                AboutScreen(
+                    onBackPress = { navController.popBackStack() },
+                    onNavigateToSupportersContributors = {
+                        navController.navigate(Screen.SupportersContributors.route)
+                    },
+                    onNavigateToLicensesAttributions = {
+                        navController.navigate(Screen.LicensesAttributions.route)
+                    }
+                )
+            }
+        }
+
+        if (AppFeaturePolicy.supportNuvioEnabled) {
+            composable(Screen.SupportersContributors.route) {
+                BishMenuTheme {
+                    SupportersContributorsScreen(
+                        onBackPress = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+
         composable(Screen.LicensesAttributions.route) {
-            LicensesAttributionsScreen(
-                onBackPress = { navController.popBackStack() }
-            )
+            BishMenuTheme {
+                LicensesAttributionsScreen(
+                    onBackPress = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(Screen.AddonManager.route) {
-            AddonManagerScreen(
-                showBuiltInHeader = !hideBuiltInHeaders,
-                onBackPress = { navController.popBackStack() }
-            )
+            BishMenuTheme {
+                AddonManagerScreen(
+                    showBuiltInHeader = !hideBuiltInHeaders,
+                    onBackPress = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(Screen.CatalogOrder.route) {
-            CatalogOrderScreen(
-                onBackPress = { navController.popBackStack() }
-            )
+            BishMenuTheme {
+                CatalogOrderScreen(
+                    onBackPress = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(Screen.Collections.route) {
@@ -1542,9 +1563,11 @@ private fun PlaybackNavHost(
 
         if (AppFeaturePolicy.pluginsEnabled) {
             composable(Screen.Plugins.route) {
-                PluginScreen(
-                    onBackPress = { navController.popBackStack() }
-                )
+                BishMenuTheme {
+                    PluginScreen(
+                        onBackPress = { navController.popBackStack() }
+                    )
+                }
             }
         }
 
@@ -1567,9 +1590,11 @@ private fun PlaybackNavHost(
         }
 
         composable(Screen.LayoutSettings.route) {
-            LayoutSettingsScreen(
-                onBackPress = { navController.popBackStack() }
-            )
+            BishMenuTheme {
+                LayoutSettingsScreen(
+                    onBackPress = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(
