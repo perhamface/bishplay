@@ -40,8 +40,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -762,12 +762,9 @@ private fun EpisodesSeasonTabs(
                     },
                 shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.spacing.xl)),
                 bishCorner = null,
+                bishSelected = isSelected,
                 colors = CardDefaults.colors(
-                    containerColor = when {
-                        !isSelected -> NuvioTheme.colors.BackgroundCard
-                        isBishTheme() -> NuvioTheme.colors.Selected
-                        else -> NuvioPrimitives.neutral100
-                    },
+                    containerColor = if (isSelected) NuvioPrimitives.neutral100 else NuvioTheme.colors.BackgroundCard,
                     focusedContainerColor = if (isSelected) Color.White else NuvioTheme.colors.Secondary
                 ),
                 border = CardDefaults.border(

@@ -180,7 +180,7 @@ private fun ColorChannelSlider(
                 }
             },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
         shape = CardDefaults.shape(shape),

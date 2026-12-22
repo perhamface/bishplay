@@ -322,7 +322,7 @@ private fun SliderStepButton(
             }
         },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = if (flat) settingsFocusFillColor() else NuvioTheme.colors.Background
         ),
         border = if (flat) {

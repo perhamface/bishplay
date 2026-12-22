@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.layout.Arrangement
@@ -286,9 +287,10 @@ private fun LayoutCard(
                 this.selected = isSelected
             },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
+        bishSelected = isSelected,
         border = CardDefaults.border(
             border = if (isSelected) Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.hairline),
@@ -339,7 +341,7 @@ private fun LayoutCard(
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = null,
-                        tint = NuvioTheme.colors.FocusRing,
+                        tint = if (isBishTheme()) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.FocusRing,
                         modifier = Modifier
                             .size(NuvioTheme.spacing.lg)
                             .padding(end = 6.dp)

@@ -338,6 +338,7 @@ private fun AudioTrackCard(
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties { end = rightFocusRequester }
             .onFocusChanged { if (it.isFocused) onFocused() },
+        bishSelected = isSelected,
         colors = overlayCardColors(isSelected),
         shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
         border = CardDefaults.border(
@@ -661,7 +662,10 @@ private fun AudioControlsContent(
                     shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
                     border = CardDefaults.border(
                         border = Border(
-                            border = BorderStroke(NuvioTheme.spacing.xxs, Color.White.copy(alpha = 0.18f)),
+                            border = BorderStroke(
+                                NuvioTheme.spacing.xxs,
+                                if (isBishTheme()) Color.Transparent else Color.White.copy(alpha = 0.18f)
+                            ),
                             shape = RoundedCornerShape(NuvioTheme.radii.md)
                         ),
                         focusedBorder = Border(

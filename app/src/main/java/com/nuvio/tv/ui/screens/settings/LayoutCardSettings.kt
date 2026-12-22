@@ -466,9 +466,10 @@ private fun CwStyleCard(
                 this.selected = isSelected
             },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
+        bishSelected = isSelected,
         border = CardDefaults.border(
             border = if (isSelected) Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.hairline),
@@ -828,7 +829,7 @@ private fun CardDepthResetButton(
         modifier = modifier,
         shape = ButtonDefaults.shape(shape = shape),
         colors = ButtonDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
         border = ButtonDefaults.border(

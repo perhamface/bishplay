@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.account
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
 import com.nuvio.tv.ui.components.bish.LocalBishFocused
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -194,7 +195,7 @@ private fun AccountInlineNote(text: String) {
         color = NuvioTheme.colors.TextTertiary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = NuvioTheme.spacing.md)
+            .padding(horizontal = if (isBishTheme()) 0.dp else NuvioTheme.spacing.md)
     )
 }
 

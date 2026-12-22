@@ -211,6 +211,10 @@ fun Typography.bishHeavy(): Typography = copy(
     headlineMedium = headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
     titleLarge = titleLarge.copy(fontWeight = FontWeight.Bold),
     titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
+    // Nuvio's body tracking is tuned for Roboto; Outfit is wide enough without it.
+    bodyLarge = bodyLarge.copy(letterSpacing = 0.1.sp),
+    bodyMedium = bodyMedium.copy(letterSpacing = 0.05.sp),
+    bodySmall = bodySmall.copy(letterSpacing = 0.05.sp),
     labelLarge = labelLarge.copy(fontWeight = FontWeight.Bold),
-    labelMedium = labelMedium.copy(fontWeight = FontWeight.SemiBold)
+    labelMedium = labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp)
 )

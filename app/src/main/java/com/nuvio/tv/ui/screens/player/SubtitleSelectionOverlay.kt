@@ -899,7 +899,10 @@ private fun SubtitleStyleRail(
         LazyColumn(
             state = listState,
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(bottom = NuvioTheme.spacing.sm),
+            contentPadding = PaddingValues(
+                top = if (isBishTheme()) NuvioTheme.spacing.sm else 0.dp,
+                bottom = NuvioTheme.spacing.sm
+            ),
             modifier = Modifier
                 .heightIn(max = 720.dp)
         ) {
@@ -1268,6 +1271,7 @@ private fun SubtitleLanguageCard(
                     onFocused()
                 }
             },
+        bishSelected = isSelected,
         colors = overlayCardColors(selected = isSelected),
         shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
         border = overlayCardBorder(),
@@ -1358,6 +1362,7 @@ private fun SubtitleOptionCard(
                     onFocused()
                 }
             },
+        bishSelected = item.isSelected,
         colors = overlayCardColors(selected = item.isSelected),
         shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
         border = overlayCardBorder(),

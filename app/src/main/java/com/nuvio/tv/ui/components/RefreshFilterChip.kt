@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -88,7 +90,7 @@ fun RefreshFilterChip(
         },
         colors = FilterChipDefaults.colors(
             containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.Secondary,
+            focusedContainerColor = if (isBishTheme()) BishPalette.yellow else NuvioTheme.colors.Secondary,
             contentColor = contentColor,
             focusedContentColor = contentColor
         ),

@@ -249,7 +249,7 @@ private fun AttributionDetailRow(
             .fillMaxWidth()
             .heightIn(min = 76.dp),
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
         border = CardDefaults.border(

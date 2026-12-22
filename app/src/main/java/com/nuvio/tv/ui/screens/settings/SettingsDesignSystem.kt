@@ -1031,13 +1031,11 @@ internal fun SettingsActionRow(
     }
 }
 
+/** Surface for an option card. bishPLAY groups have no backing of their own, so cards need one. */
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
-private fun choiceContainerColor(selected: Boolean): Color = when {
-    !selected -> NuvioTheme.colors.BackgroundCard
-    isBishTheme() -> NuvioTheme.colors.Selected
-    else -> NuvioTheme.colors.FocusBackground
-}
+internal fun settingsOptionCardColor(): Color =
+    if (isBishTheme()) NuvioTheme.colors.BackgroundElevated else NuvioTheme.colors.Background
 
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
@@ -1096,9 +1094,10 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 this.selected = isSelected
                             },
                         colors = CardDefaults.colors(
-                            containerColor = choiceContainerColor(isSelected),
+                            containerColor = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
                             focusedContainerColor = NuvioTheme.colors.FocusBackground
                         ),
+                        bishSelected = isSelected,
                         shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
                         scale = CardDefaults.scale(focusedScale = 1f)
                     ) {
@@ -1216,9 +1215,10 @@ internal fun <T> SettingsMultiChoiceDialog(
                                     toggleableState = if (isSelected) ToggleableState.On else ToggleableState.Off
                                 },
                             colors = CardDefaults.colors(
-                                containerColor = choiceContainerColor(isSelected),
+                                containerColor = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
                                 focusedContainerColor = NuvioTheme.colors.FocusBackground
                             ),
+                            bishSelected = isSelected,
                             shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
                             scale = CardDefaults.scale(focusedScale = 1f)
                         ) {
@@ -1362,6 +1362,7 @@ internal fun SettingsChoiceChip(
             }
         ),
         bishCorner = null,
+        bishSelected = selected,
         border = if (isBishTheme()) {
             CardDefaults.border(border = Border.None, focusedBorder = Border.None)
         } else if (zen) {
@@ -1501,8 +1502,9 @@ private fun BishSettingsRailButton(
                 this.selected = isSelected
             },
         colors = CardDefaults.colors(
-            containerColor = if (showSelected) NuvioTheme.colors.Selected else Color.Transparent
+            containerColor = Color.Transparent
         ),
+        bishSelected = showSelected,
         border = CardDefaults.border(border = Border.None, focusedBorder = Border.None)
     ) {
         Row(

@@ -1,5 +1,8 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.components.bish.bishSettingsStripeStart
+import com.nuvio.tv.ui.theme.BishPalette
 import com.nuvio.tv.ui.components.bish.BishMenuTheme
 import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
@@ -1711,6 +1714,9 @@ private fun LegacySidebarScaffold(
                             translationX = -(1f - legacySidebarPresence) * 80.dp.toPx()
                         }
                         .background(NuvioTheme.colors.Background)
+                        .bishSettingsStripeStart(
+                            isBishTheme() && drawerValue == DrawerValue.Closed && selectedDrawerRoute == Screen.Settings.route
+                        )
                         .padding(NuvioTheme.spacing.card.outer)
                         .selectableGroup()
                         .onFocusChanged { drawerHasFocus = it.hasFocus }
@@ -1925,8 +1931,12 @@ private fun LegacySidebarButton(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val itemShape = NuvioTheme.shapes.navItem
+    // bishPLAY: yellow follows focus, purple marks the page you are on.
+    val isBish = isBishTheme()
     val backgroundColor by animateColorAsState(
         targetValue = when {
+            isBish && isFocused -> BishPalette.yellow
+            isBish && expanded && selected -> BishPalette.purple
             isFocused -> NuvioTheme.colors.FocusBackground
             expanded && selected -> NuvioTheme.colors.Secondary
             else -> Color.Transparent
@@ -1935,6 +1945,8 @@ private fun LegacySidebarButton(
     )
     val contentColor by animateColorAsState(
         targetValue = when {
+            isBish && isFocused -> BishPalette.ink
+            isBish && expanded && selected -> BishPalette.white
             isFocused -> NuvioTheme.colors.TextPrimary
             expanded && selected -> NuvioTheme.colors.OnSecondary
             else -> NuvioTheme.colors.TextSecondary
@@ -1943,6 +1955,8 @@ private fun LegacySidebarButton(
     )
     val iconTint by animateColorAsState(
         targetValue = when {
+            isBish && isFocused -> BishPalette.ink
+            isBish && expanded && selected -> BishPalette.white
             isFocused -> NuvioTheme.colors.TextPrimary
             expanded && selected -> NuvioTheme.colors.OnSecondary
             selected -> NuvioTheme.colors.Secondary

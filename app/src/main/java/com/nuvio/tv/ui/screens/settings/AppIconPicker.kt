@@ -178,6 +178,7 @@ private fun AppIconOptionCard(
             containerColor = NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
+        bishSelected = selected,
         border = CardDefaults.border(
             border = if (selected) {
                 Border(

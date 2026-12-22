@@ -758,7 +758,7 @@ internal fun SourceField(label: String, value: String, changed: (String) -> Unit
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = NuvioTheme.colors.TextSecondary)
         Card(onClick = { focus.requestFocus() }, modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.colors(containerColor = NuvioTheme.colors.Background,
+            colors = CardDefaults.colors(containerColor = settingsOptionCardColor(),
                 focusedContainerColor = NuvioTheme.colors.BackgroundElevated), scale = CardDefaults.scale(focusedScale = 1f)) {
             BasicTextField(value = value, onValueChange = changed, singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(12.dp).focusRequester(focus).testTag(label)

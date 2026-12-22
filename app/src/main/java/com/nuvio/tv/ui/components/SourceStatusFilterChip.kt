@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.components.bish.isBishTheme
+import com.nuvio.tv.ui.theme.BishPalette
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.contentTextDirection
 
@@ -76,8 +78,13 @@ fun SourceStatusFilterChip(
         shakeOffsetPx.animateTo(0f, tween(140, easing = FastOutSlowInEasing))
     }
 
+    val isBish = isBishTheme()
+    val focusedFill = if (isBish) BishPalette.yellow else NuvioTheme.colors.Secondary
+    val selectedFill = if (isBish) BishPalette.purple else NuvioTheme.colors.Secondary
     val textColor = when {
         isError -> NuvioTheme.colors.Error
+        isBish && isFocused -> BishPalette.ink
+        isBish && isSelected -> BishPalette.white
         isFocused || isSelected -> NuvioTheme.colors.OnSecondary
         else -> NuvioTheme.colors.TextSecondary
     }
@@ -99,9 +106,9 @@ fun SourceStatusFilterChip(
             },
         colors = FilterChipDefaults.colors(
             containerColor = if (shouldUseNormalColors) NuvioTheme.colors.BackgroundCard else NuvioTheme.colors.Error.copy(alpha = 0.05f),
-            focusedContainerColor = if (shouldUseNormalColors) NuvioTheme.colors.Secondary else NuvioTheme.colors.Error.copy(alpha = 0.08f),
-            selectedContainerColor = if (shouldUseNormalColors) NuvioTheme.colors.Secondary else NuvioTheme.colors.Error.copy(alpha = 0.07f),
-            focusedSelectedContainerColor = if (shouldUseNormalColors) NuvioTheme.colors.Secondary else NuvioTheme.colors.Error.copy(alpha = 0.09f),
+            focusedContainerColor = if (shouldUseNormalColors) focusedFill else NuvioTheme.colors.Error.copy(alpha = 0.08f),
+            selectedContainerColor = if (shouldUseNormalColors) selectedFill else NuvioTheme.colors.Error.copy(alpha = 0.07f),
+            focusedSelectedContainerColor = if (shouldUseNormalColors) focusedFill else NuvioTheme.colors.Error.copy(alpha = 0.09f),
             contentColor = textColor,
             focusedContentColor = textColor,
             selectedContentColor = textColor,
@@ -115,18 +122,22 @@ fun SourceStatusFilterChip(
             focusedBorder = Border(
                 border = if (isError) {
                     BorderStroke(NuvioTheme.spacing.xxs, NuvioTheme.colors.Error.copy(alpha = 0.8f))
+                } else if (isBish) {
+                    BorderStroke(NuvioTheme.spacing.xxs, BishPalette.white)
                 } else {
                     NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
                 },
                 shape = RoundedCornerShape(20.dp)
             ),
             selectedBorder = Border(
-                border = BorderStroke(NuvioTheme.spacing.hairline, if (isError) NuvioTheme.colors.Error.copy(alpha = 0.75f) else NuvioTheme.colors.Primary),
+                border = BorderStroke(NuvioTheme.spacing.hairline, if (isError) NuvioTheme.colors.Error.copy(alpha = 0.75f) else if (isBish) selectedFill else NuvioTheme.colors.Primary),
                 shape = RoundedCornerShape(20.dp)
             ),
             focusedSelectedBorder = Border(
                 border = if (isError) {
                     BorderStroke(NuvioTheme.spacing.xxs, NuvioTheme.colors.Error.copy(alpha = 0.8f))
+                } else if (isBish) {
+                    BorderStroke(NuvioTheme.spacing.xxs, BishPalette.white)
                 } else {
                     NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
                 },

@@ -194,7 +194,7 @@ internal fun CustomThemeEditor(
                     onClick = { restoreHexFocus = true; showHexEditor = true },
                     modifier = Modifier.fillMaxWidth().focusRequester(hexFocusRequester),
                     colors = CardDefaults.colors(
-                        containerColor = NuvioTheme.colors.Background,
+                        containerColor = settingsOptionCardColor(),
                         focusedContainerColor = NuvioTheme.colors.Background
                     ),
                     shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
@@ -289,7 +289,7 @@ private fun ThemeColorSlot(
         },
         shape = CardDefaults.shape(shape),
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
+            containerColor = settingsOptionCardColor(),
             focusedContainerColor = NuvioTheme.colors.Background
         ),
         border = CardDefaults.border(

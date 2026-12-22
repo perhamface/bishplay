@@ -1532,7 +1532,7 @@ private fun AddonCardContent(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = if (isBish) Alignment.Top else Alignment.CenterVertically
         ) {
             if (isBish) {
                 AddonLogoTile(addon = addon, modifier = Modifier.padding(end = 14.dp))
@@ -1570,6 +1570,27 @@ private fun AddonCardContent(
                             color = NuvioTheme.colors.TextSecondary
                         )
                     }
+                }
+                if (isBish) {
+                    addon.description?.takeIf { it.isNotBlank() }?.let { description ->
+                        Text(
+                            text = description,
+                            modifier = Modifier
+                                .align(description.contentTextDirection().toAbsoluteAlignment())
+                                .padding(top = 6.dp, end = 24.dp),
+                            style = bishText(12.5.sp, FontWeight.Medium, lineHeight = 17.sp)
+                                .copy(textDirection = description.contentTextDirection()),
+                            color = NuvioTheme.colors.TextSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.addon_catalogs_types, addon.catalogs.size, addon.rawTypes.joinToString()),
+                        style = bishText(11.sp, FontWeight.Medium),
+                        color = NuvioTheme.colors.TextTertiary,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
                 }
             }
             if (!isReadOnly) {
@@ -1622,26 +1643,26 @@ private fun AddonCardContent(
             }
         }
 
-        if (!addon.description.isNullOrBlank()) {
+        if (!isBish) {
+            if (!addon.description.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+                Text(
+                    text = addon.description ?: "",
+                    modifier = Modifier.align((addon.description ?: "").contentTextDirection().toAbsoluteAlignment()),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        textDirection = (addon.description ?: "").contentTextDirection()
+                    ),
+                    color = NuvioTheme.colors.TextSecondary
+                )
+            }
+
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
             Text(
-                text = addon.description ?: "",
-                modifier = Modifier.align((addon.description ?: "").contentTextDirection().toAbsoluteAlignment()),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    textDirection = (addon.description ?: "").contentTextDirection()
-                ),
-                color = NuvioTheme.colors.TextSecondary,
-                maxLines = if (isBish) 2 else Int.MAX_VALUE,
-                overflow = TextOverflow.Ellipsis
+                text = stringResource(R.string.addon_catalogs_types, addon.catalogs.size, addon.rawTypes.joinToString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = NuvioTheme.colors.TextTertiary
             )
         }
-
-        Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
-        Text(
-            text = stringResource(R.string.addon_catalogs_types, addon.catalogs.size, addon.rawTypes.joinToString()),
-            style = MaterialTheme.typography.bodySmall,
-            color = NuvioTheme.colors.TextTertiary
-        )
     }
 }
 

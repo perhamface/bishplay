@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components.bish
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -71,7 +72,10 @@ private val RowCorner = 12.dp
 
 private fun shapeFor(corner: Dp?): Shape = if (corner == null) CircleShape else RoundedCornerShape(corner)
 
-/** [bishCorner] null draws a pill or circle; [bishFill] false keeps the card's own colours on focus. */
+/**
+ * [bishCorner] null draws a pill or circle. [bishFill] false keeps the card's own colours on focus and
+ * only rings it, for colour swatches. [bishSelected] marks the option in use in purple.
+ */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun BishAwareCard(
@@ -86,6 +90,7 @@ internal fun BishAwareCard(
     bishCorner: Dp? = RowCorner,
     bishRing: Boolean = false,
     bishFill: Boolean = true,
+    bishSelected: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     if (!isBishTheme()) {
@@ -124,7 +129,9 @@ internal fun BishAwareCard(
             .onFocusChanged { focused = it.isFocused },
         onLongClick = onLongClick,
         shape = CardDefaults.shape(shapeFor(bishCorner)),
-        colors = if (filled) {
+        colors = if (bishSelected && !filled) {
+            CardDefaults.colors(containerColor = BishPalette.purple, contentColor = BishPalette.white)
+        } else if (filled) {
             CardDefaults.colors(
                 containerColor = BishPalette.yellow,
                 contentColor = BishPalette.ink,
@@ -137,14 +144,18 @@ internal fun BishAwareCard(
             colors
         },
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f),
-        border = if (filled) {
-            CardDefaults.border(border = Border.None, focusedBorder = Border.None, pressedBorder = Border.None)
-        } else {
-            border
+        border = when {
+            filled || bishSelected ->
+                CardDefaults.border(border = Border.None, focusedBorder = Border.None, pressedBorder = Border.None)
+            focused -> {
+                val ring = Border(border = BorderStroke(3.dp, BishPalette.yellow), shape = shapeFor(bishCorner))
+                CardDefaults.border(border = ring, focusedBorder = ring, pressedBorder = ring)
+            }
+            else -> border
         },
         interactionSource = interactionSource
     ) {
-        BishFocusedContent(filled) { content() }
+        BishFocusedContent(focused = filled, selected = bishSelected) { content() }
     }
 }
 

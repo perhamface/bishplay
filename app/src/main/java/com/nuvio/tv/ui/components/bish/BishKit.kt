@@ -168,6 +168,14 @@ internal fun Modifier.bishTopStripe(enabled: Boolean = true, height: Dp = Stripe
         this
     }
 
+/** Carries the stripe's first colour across the closed sidebar, so it runs the full width in Settings. */
+internal fun Modifier.bishSettingsStripeStart(enabled: Boolean): Modifier =
+    if (enabled) {
+        drawBehind { drawRect(BishPalette.stripe.first(), size = Size(size.width, StripeHeight.toPx())) }
+    } else {
+        this
+    }
+
 private val StripeHeight = 7.dp
 
 private fun DrawScope.drawBishStripe(height: Float) {

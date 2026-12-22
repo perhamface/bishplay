@@ -69,6 +69,25 @@ private val FocusedPalette = MenuPalette.copy(
     )
 )
 
+/** The same roles on the purple of the option in use, where muted greys would be too faint. */
+private val SelectedPalette = MenuPalette.copy(
+    secondary = BishPalette.white,
+    secondaryVariant = BishPalette.white,
+    focusBackground = BishPalette.ink.copy(alpha = 0.32f),
+    background = BishPalette.ink.copy(alpha = 0.32f),
+    backgroundElevated = BishPalette.ink.copy(alpha = 0.32f),
+    backgroundCard = BishPalette.ink.copy(alpha = 0.32f),
+    content = NuvioContentPalette(
+        primary = BishPalette.white,
+        onPrimary = BishPalette.ink,
+        textSecondary = BishPalette.white.copy(alpha = 0.86f),
+        textTertiary = BishPalette.white.copy(alpha = 0.76f),
+        border = BishPalette.white.copy(alpha = 0.3f)
+    )
+)
+
+private val SelectedColors = NuvioColorScheme(SelectedPalette)
+private val SelectedExtendedColors = SelectedColors.toExtendedColors()
 private val FocusedColors = NuvioColorScheme(FocusedPalette)
 private val FocusedExtendedColors = FocusedColors.toExtendedColors()
 
@@ -97,12 +116,20 @@ fun BishMenuTheme(content: @Composable () -> Unit) {
 
 /** Turns theme colours dark for content on a focused, yellow surface, so existing rows stay readable. */
 @Composable
-internal fun BishFocusedContent(focused: Boolean, content: @Composable () -> Unit) {
+internal fun BishFocusedContent(focused: Boolean, selected: Boolean = false, content: @Composable () -> Unit) {
     // One provider for both states: swapping the structure on focus would rebuild the content.
     CompositionLocalProvider(
         LocalBishFocused provides (focused || LocalBishFocused.current),
-        LocalNuvioColors provides if (focused) FocusedColors else NuvioTheme.colors,
-        LocalNuvioExtendedColors provides if (focused) FocusedExtendedColors else NuvioTheme.extendedColors,
+        LocalNuvioColors provides when {
+            focused -> FocusedColors
+            selected -> SelectedColors
+            else -> NuvioTheme.colors
+        },
+        LocalNuvioExtendedColors provides when {
+            focused -> FocusedExtendedColors
+            selected -> SelectedExtendedColors
+            else -> NuvioTheme.extendedColors
+        },
         content = content
     )
 }

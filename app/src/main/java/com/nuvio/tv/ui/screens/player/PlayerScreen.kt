@@ -4939,13 +4939,10 @@ private fun SpeedItem(
             .fillMaxWidth()
             .onFocusChanged { isFocused = it.isFocused },
         colors = CardDefaults.colors(
-            containerColor = when {
-                !isSelected -> NuvioTheme.colors.BackgroundCard
-                isBishTheme() -> NuvioTheme.colors.Selected
-                else -> NuvioTheme.colors.Secondary.copy(alpha = 0.2f)
-            },
+            containerColor = if (isSelected) NuvioTheme.colors.Secondary.copy(alpha = 0.2f) else NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
+        bishSelected = isSelected,
         shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm))
     ) {
         Row(
